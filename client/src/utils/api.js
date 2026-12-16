@@ -2,9 +2,6 @@
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 const API_BASE = `${API_BASE_URL}/api`;
 
-// Export base URL for SSE connections
-export const getApiBaseUrl = () => API_BASE_URL;
-
 export async function fetchHealth() {
   try {
     const res = await fetch(`${API_BASE}/health`);
@@ -37,61 +34,6 @@ export async function fetchMarketData() {
         { symbol: 'BTCUSD', name: 'Bitcoin / US Dollar', price: '68420.0', change24h: '+3.18%', isPositive: true, winRate: '78.5%', profitFactor: '2.45', activeSignal: 'Volume Delta Absorption', eaEngine: 'PulseMomentum Crypto', decimals: 1 },
         { symbol: 'NAS100', name: 'Nasdaq 100', price: '20180.0', change24h: '+1.12%', isPositive: true, winRate: '87.3%', profitFactor: '2.71', activeSignal: 'Discount Liquidity Mitigation', eaEngine: 'QuantumTick Scalper', decimals: 1 }
       ]
-    };
-  }
-}
-
-function getFallbackCandles(basePrice, decimals) {
-  const candles = [];
-  let currentPrice = basePrice;
-  const now = Date.now();
-  for (let i = 60; i >= 1; i--) {
-     const open = currentPrice;
-     const close = open + (Math.random() - 0.49) * (basePrice * 0.001);
-     const high = Math.max(open, close) + Math.random() * (basePrice * 0.0005);
-     const low = Math.min(open, close) - Math.random() * (basePrice * 0.0005);
-     const time = now - i * 15 * 60 * 1000;
-     candles.push({
-       time,
-       open: Number(open.toFixed(decimals)),
-       high: Number(high.toFixed(decimals)),
-       low: Number(low.toFixed(decimals)),
-       close: Number(close.toFixed(decimals)),
-       volume: Math.floor(100 + Math.random() * 500)
-     });
-     currentPrice = close;
-  }
-  return candles;
-}
-
-export async function fetchTradingGraph(symbol = 'XAUUSD', timeframe = '15m') {
-  try {
-    const res = await fetch(`${API_BASE}/trading-graph/${symbol}?timeframe=${timeframe}`);
-    if (!res.ok) throw new Error('Fetch failed');
-    return await res.json();
-  } catch (err) {
-    const pairs = (await fetchMarketData()).pairs;
-    const info = pairs.find(p => p.symbol === symbol) || pairs[0];
-    const candles = getFallbackCandles(Number(info.price), info.decimals || 2);
-    
-    return {
-      success: true,
-      symbol: info.symbol,
-      name: info.name,
-      currentPrice: Number(info.price),
-      eaEngine: info.eaEngine,
-      activeSignal: info.activeSignal,
-      winRate: info.winRate,
-      profitFactor: info.profitFactor,
-      spreadPips: symbol.includes('USD') && symbol.length === 6 && !symbol.includes('BTC') ? 0.4 : 1.5,
-      change24h: info.change24h,
-      isPositive: info.isPositive,
-      high24h: Number(info.price) * 1.005,
-      low24h: Number(info.price) * 0.995,
-      orderBook: null,
-      candles,
-      smcOverlays: null,
-      isDirectClientMock: true
     };
   }
 }

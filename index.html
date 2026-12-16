@@ -508,7 +508,7 @@
       </div>
 
       <!-- ========================================================================= -->
-      <!-- LIVE TRADING GRAPH SERVER STATION (EVERY TRADING OPTION) -->
+      <!-- LIVE MARKET CHARTS (REAL-TIME INSTITUTIONAL FEEDS) -->
       <!-- ========================================================================= -->
       <div id="live-trading-graph-station" class="py-20 bg-[#07090e] border-t border-b border-white/10 relative z-10 overflow-hidden">
         <!-- Ambient Radial Lighting -->
@@ -525,7 +525,7 @@
                   <span class="relative inline-flex rounded-full h-2 w-2 bg-[#FF6B00]"></span>
                 </span>
                 <span class="text-[11px] font-mono uppercase tracking-widest text-[#FF9D42] font-bold">
-                  LIVE TRADING GRAPH SERVER // ACCURATE STREAM
+                  LIVE MARKET CHARTS // REAL-TIME STREAM
                 </span>
               </div>
 
@@ -533,184 +533,76 @@
                 Real-Time <span class="text-cinematic-glow">Institutional Feeds</span>
               </h2>
               <p class="text-[#A3A3A3] text-xs sm:text-sm mt-2 max-w-2xl font-light">
-                High-precision, live-forming candlestick stream for every RSP algorithmic deployment. Operating with sub-12ms latency and audited Smart Money Concepts (SMC) order-flow confirmation.
+                Live streaming candlestick and price feeds directly from global market exchanges in real time across metals, FX majors, indices, and digital assets.
               </p>
             </div>
 
-            <!-- Connection Telemetry Pill -->
+            <!-- Live Stream Status Pill -->
             <div class="flex items-center gap-3 bg-[#0d111a] border border-white/10 rounded-2xl px-4 py-2.5 backdrop-blur-xl font-mono text-xs">
               <div class="flex items-center gap-2">
                 <span id="chart-status-dot" class="h-2.5 w-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                <span id="chart-status-text" class="text-slate-300 font-semibold">LIVE ENGINE</span>
+                <span id="chart-status-text" class="text-slate-300 font-semibold">LIVE MARKET FEED</span>
               </div>
               <span class="text-slate-600">|</span>
-              <span class="text-cyan-400 font-bold">&lt; 12ms FIX 4.4</span>
+              <span class="text-cyan-400 font-bold">REAL-TIME STREAM</span>
             </div>
           </div>
 
-          <!-- Trading Options Asset Switcher (Every Trading Option) -->
+          <!-- Trading Options Asset Switcher -->
           <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 mb-6" id="chart-asset-switcher">
-            <!-- Dynamically populated or rendered via JS -->
+            <!-- Dynamically populated via JS -->
           </div>
 
-          <!-- Main Chart Container Grid -->
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <!-- Chart Window (Left 9 cols) -->
-            <div class="lg:col-span-9 bg-[#0b0e17] border border-white/10 rounded-3xl p-4 sm:p-6 shadow-2xl relative overflow-hidden flex flex-col">
-              
-              <!-- Control Bar -->
-              <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-white/10 text-xs font-mono">
-                <div class="flex items-center gap-1 bg-black/40 p-1 rounded-xl border border-white/5" id="timeframe-buttons">
-                  <button onclick="setChartTimeframe('1m')" data-tf="1m" class="tf-btn px-2.5 py-1 rounded-lg text-slate-400 hover:text-white">1M</button>
-                  <button onclick="setChartTimeframe('5m')" data-tf="5m" class="tf-btn px-2.5 py-1 rounded-lg text-slate-400 hover:text-white">5M</button>
-                  <button onclick="setChartTimeframe('15m')" data-tf="15m" class="tf-btn px-2.5 py-1 rounded-lg bg-[#FF6B00]/20 text-[#FFD166] border border-[#FF6B00]/40 font-bold">15M</button>
-                  <button onclick="setChartTimeframe('1h')" data-tf="1h" class="tf-btn px-2.5 py-1 rounded-lg text-slate-400 hover:text-white">1H</button>
-                  <button onclick="setChartTimeframe('1d')" data-tf="1d" class="tf-btn px-2.5 py-1 rounded-lg text-slate-400 hover:text-white">1D</button>
-                </div>
-
-                <!-- Mode & Indicators Toggles -->
-                <div class="flex items-center gap-2 flex-wrap">
-                  <div class="flex items-center bg-black/40 p-1 rounded-xl border border-white/5">
-                    <button onclick="setChartMode('candles')" id="btn-mode-candles" class="px-2.5 py-1 rounded-lg bg-[#FF6B00]/20 text-[#FFD166] border border-[#FF6B00]/40 font-bold text-[11px] flex items-center gap-1">
-                      <span>Candles</span>
-                    </button>
-                    <button onclick="setChartMode('area')" id="btn-mode-area" class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-white text-[11px] flex items-center gap-1">
-                      <span>Area</span>
-                    </button>
+          <!-- Pure Live Trading Display Card -->
+          <div class="glass-card rounded-3xl border border-white/10 bg-[#090c13]/90 backdrop-blur-2xl overflow-hidden shadow-2xl">
+            <!-- Top Display Bar: Active Instrument & Chart Controls -->
+            <div class="p-4 sm:p-5 border-b border-white/10 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+              <div class="flex items-center gap-3">
+                <div>
+                  <div id="chart-active-meta" class="text-[10px] font-mono text-slate-400 uppercase tracking-wider">
+                    Gold / USD // Metals
                   </div>
-
-                  <div class="flex items-center gap-1">
-                    <button onclick="toggleChartIndicator('ema')" id="btn-ind-ema" class="px-2 py-1 rounded-lg text-[10px] bg-cyan-500/10 text-cyan-400 border border-cyan-500/30 font-semibold">
-                      EMA 20
-                    </button>
-                    <button onclick="toggleChartIndicator('smc')" id="btn-ind-smc" class="px-2 py-1 rounded-lg text-[10px] bg-purple-500/10 text-purple-400 border border-purple-500/30 font-semibold">
-                      SMC Blocks
-                    </button>
-                    <button onclick="toggleChartIndicator('vol')" id="btn-ind-vol" class="px-2 py-1 rounded-lg text-[10px] bg-amber-500/10 text-amber-400 border border-amber-500/30 font-semibold">
-                      Volume
-                    </button>
+                  <div class="flex items-center gap-2.5 mt-0.5">
+                    <span id="chart-hero-symbol" class="text-xl sm:text-2xl font-black font-heading text-white tracking-wide">XAUUSD</span>
+                    <span id="chart-hero-feed" class="inline-flex items-center gap-1.5 text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+                      <span class="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                      <span id="chart-hero-tv-symbol">OANDA:XAUUSD</span>
+                    </span>
                   </div>
                 </div>
               </div>
 
-              <!-- Price & OHLC Readout Bar -->
-              <div class="flex flex-wrap items-center justify-between gap-4 py-3 text-xs font-mono">
-                <div class="flex items-center gap-3">
-                  <span id="chart-hero-symbol" class="text-xl font-bold font-heading text-white">XAUUSD</span>
-                  <span id="chart-hero-price" class="text-2xl font-black font-mono text-emerald-400 transition-colors">2,724.80</span>
-                  <span id="chart-hero-change" class="text-xs px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-bold">+1.42%</span>
+              <!-- Timeframe & Display Mode Controls -->
+              <div class="flex flex-wrap items-center gap-2 self-stretch md:self-auto justify-end">
+                <!-- Chart Mode Toggle -->
+                <div class="flex items-center bg-[#0d111a] p-1 rounded-xl border border-white/10">
+                  <button type="button" onclick="setChartMode('candles')" id="btn-mode-candles" class="px-3 py-1 rounded-lg text-xs font-mono flex items-center gap-1.5 transition-all cursor-pointer bg-[#FF6B00] text-black font-bold shadow">
+                    <span>Candles</span>
+                  </button>
+                  <button type="button" onclick="setChartMode('area')" id="btn-mode-area" class="px-3 py-1 rounded-lg text-xs font-mono flex items-center gap-1.5 transition-all cursor-pointer text-slate-400 hover:text-white">
+                    <span>Area</span>
+                  </button>
                 </div>
 
-                <div class="flex items-center gap-3 text-[11px] text-slate-400">
-                  <div>O: <span id="ohlc-o" class="text-slate-200 font-semibold">2,722.10</span></div>
-                  <div>H: <span id="ohlc-h" class="text-emerald-400 font-semibold">2,726.50</span></div>
-                  <div>L: <span id="ohlc-l" class="text-rose-400 font-semibold">2,719.80</span></div>
-                  <div>C: <span id="ohlc-c" class="text-slate-200 font-semibold">2,724.80</span></div>
-                  <div>Vol: <span id="ohlc-v" class="text-[#FFD166] font-semibold">3,842</span></div>
-                </div>
-              </div>
-
-              <!-- Interactive SVG Chart Canvas -->
-              <div class="relative w-full h-[400px] sm:h-[460px] bg-[#07090e] rounded-2xl overflow-hidden border border-white/5" id="svg-chart-container">
-                <svg id="live-trading-svg" viewBox="0 0 1000 460" preserveAspectRatio="none" class="w-full h-full cursor-crosshair">
-                  <defs>
-                    <linearGradient id="chartAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stop-color="#FF6B00" stop-opacity="0.35" />
-                      <stop offset="100%" stop-color="#FF6B00" stop-opacity="0.0" />
-                    </linearGradient>
-                  </defs>
-                  <!-- SVG elements rendered dynamically by renderLiveChart() -->
-                  <g id="svg-grid"></g>
-                  <g id="svg-smc-zones"></g>
-                  <g id="svg-volume"></g>
-                  <g id="svg-candles"></g>
-                  <g id="svg-area-layer"></g>
-                  <g id="svg-ema-line"></g>
-                  <g id="svg-live-beacon"></g>
-                  <g id="svg-crosshair"></g>
-                  <g id="svg-axes"></g>
-                </svg>
-
-                <!-- Tooltip floating overlay -->
-                <div id="chart-tooltip" class="pointer-events-none absolute hidden bg-[#0d111a]/95 border border-[#FF6B00]/40 rounded-xl p-3 shadow-2xl backdrop-blur-xl font-mono text-[11px] z-30">
-                  <div id="tip-time" class="text-slate-400 mb-1 border-b border-white/10 pb-1 text-[10px]"></div>
-                  <div class="grid grid-cols-2 gap-x-3 gap-y-0.5">
-                    <div>Price: <span id="tip-price" class="text-[#FFD166] font-bold"></span></div>
-                    <div>High: <span id="tip-high" class="text-emerald-400 font-bold"></span></div>
-                    <div>Low: <span id="tip-low" class="text-rose-400 font-bold"></span></div>
-                    <div>Vol: <span id="tip-vol" class="text-cyan-400 font-bold"></span></div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Footer Micro-Stats -->
-              <div class="flex flex-wrap items-center justify-between gap-2 pt-3 text-[10px] font-mono text-slate-500">
-                <div class="flex items-center gap-2">
-                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                  <span>TICKS DISPATCHED: <span id="stream-ticks-counter" class="text-slate-300 font-bold">1,842</span></span>
-                </div>
-                <div class="text-[#FF9D42]">STREAMING FROM RSP LIVE MARKET ENGINE</div>
-              </div>
-            </div>
-
-            <!-- Order Book & Depth Panel (Right 3 cols) -->
-            <div class="lg:col-span-3 bg-[#0b0e17] border border-white/10 rounded-3xl p-5 shadow-2xl flex flex-col justify-between">
-              <div>
-                <div class="flex items-center justify-between pb-3 mb-3 border-b border-white/10">
-                  <div class="flex items-center gap-2">
-                    <i data-lucide="layers" class="w-4 h-4 text-[#FFD166]"></i>
-                    <span class="font-heading font-bold text-white text-sm">Order Book Depth</span>
-                  </div>
-                  <span class="text-[9px] font-mono px-2 py-0.5 rounded bg-white/5 text-cyan-400 border border-white/5">L2 FEED</span>
+                <!-- Timeframes -->
+                <div class="flex items-center bg-[#0d111a] p-1 rounded-xl border border-white/10" id="timeframe-buttons">
+                  <button type="button" onclick="setChartTimeframe('1m')" data-tf="1m" class="tf-btn px-2.5 py-1 rounded-lg text-xs font-mono uppercase font-bold transition-all cursor-pointer text-slate-400 hover:text-white">1M</button>
+                  <button type="button" onclick="setChartTimeframe('5m')" data-tf="5m" class="tf-btn px-2.5 py-1 rounded-lg text-xs font-mono uppercase font-bold transition-all cursor-pointer text-slate-400 hover:text-white">5M</button>
+                  <button type="button" onclick="setChartTimeframe('15m')" data-tf="15m" class="tf-btn px-2.5 py-1 rounded-lg text-xs font-mono uppercase font-bold transition-all cursor-pointer bg-white/15 text-[#FF9D42] border border-[#FF6B00]/40">15M</button>
+                  <button type="button" onclick="setChartTimeframe('1h')" data-tf="1h" class="tf-btn px-2.5 py-1 rounded-lg text-xs font-mono uppercase font-bold transition-all cursor-pointer text-slate-400 hover:text-white">1H</button>
+                  <button type="button" onclick="setChartTimeframe('1d')" data-tf="1d" class="tf-btn px-2.5 py-1 rounded-lg text-xs font-mono uppercase font-bold transition-all cursor-pointer text-slate-400 hover:text-white">1D</button>
                 </div>
 
-                <!-- Buy / Sell Pressure Ratio Bar -->
-                <div class="mb-4">
-                  <div class="flex justify-between text-[10px] font-mono mb-1.5">
-                    <span class="text-emerald-400 font-semibold" id="ob-bid-pct">54.2% Bids</span>
-                    <span class="text-rose-400 font-semibold" id="ob-ask-pct">45.8% Asks</span>
-                  </div>
-                  <div class="w-full h-1.5 bg-rose-500/40 rounded-full overflow-hidden flex">
-                    <div id="ob-pressure-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 54.2%"></div>
-                  </div>
-                </div>
-
-                <!-- Asks Table (Red) -->
-                <div class="space-y-1 font-mono text-[11px] mb-3">
-                  <div class="text-[9px] text-slate-500 uppercase flex justify-between pb-1 border-b border-white/5">
-                    <span>Ask Price</span>
-                    <span>Volume</span>
-                  </div>
-                  <div id="ob-asks-list" class="space-y-1">
-                    <!-- Asks rows populated by JS -->
-                  </div>
-                </div>
-
-                <!-- Spread Banner -->
-                <div class="py-1.5 px-3 rounded-lg bg-black/60 border border-white/5 text-center font-mono text-xs my-2 flex items-center justify-between">
-                  <span class="text-slate-400 text-[10px]">SPREAD</span>
-                  <span class="text-[#FFD166] font-bold" id="ob-spread-val">0.12 pts</span>
-                </div>
-
-                <!-- Bids Table (Green) -->
-                <div class="space-y-1 font-mono text-[11px]">
-                  <div class="text-[9px] text-slate-500 uppercase flex justify-between pb-1 border-b border-white/5">
-                    <span>Bid Price</span>
-                    <span>Volume</span>
-                  </div>
-                  <div id="ob-bids-list" class="space-y-1">
-                    <!-- Bids rows populated by JS -->
-                  </div>
-                </div>
-              </div>
-
-              <!-- Action Link -->
-              <div class="pt-4 border-t border-white/10 mt-4">
-                <button onclick="navigateTo('algo')" class="w-full py-3 rounded-xl bg-gradient-to-r from-[#FF9D42] to-[#FF6B00] hover:from-[#FFD166] hover:to-[#FF6B00] text-white font-mono font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-[#FF6B00]/20 transition-all">
-                  <span>Deploy Algo Bot</span>
-                  <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                <!-- EMA 20 Indicator Toggle -->
+                <button type="button" onclick="toggleChartIndicator('ema')" id="btn-ind-ema" class="px-2.5 py-1.5 rounded-xl border text-[11px] font-mono transition-all cursor-pointer border-cyan-500/50 bg-cyan-500/10 text-cyan-300">
+                  EMA 20
                 </button>
               </div>
+            </div>
+
+            <!-- Live Real-Time Chart Container -->
+            <div class="bg-[#06080d] p-2 sm:p-4">
+              <div id="tv-live-chart-container" class="tradingview-widget-container w-full rounded-2xl overflow-hidden" style="width: 100%; height: 560px;"></div>
             </div>
           </div>
 
@@ -2713,28 +2605,33 @@
     }
 
     // =========================================================================
-    // ACCURATELY LIVE TRADING GRAPH STATION SERVER & CLIENT ENGINE
+    // LIVE TRADING CHARTS DISPLAY (PURE CLIENT-SIDE REAL-TIME STREAM)
     // =========================================================================
     const TRADING_OPTIONS = [
-      { symbol: 'XAUUSD', name: 'Gold / USD', tag: 'Metals', defaultPrice: 2724.80, change: '+1.42%', isPositive: true, decimals: 2 },
-      { symbol: 'EURUSD', name: 'Euro / USD', tag: 'FX Major', defaultPrice: 1.0845, change: '+0.38%', isPositive: true, decimals: 4 },
-      { symbol: 'GBPUSD', name: 'Pound / USD', tag: 'FX Major', defaultPrice: 1.2982, change: '-0.15%', isPositive: false, decimals: 4 },
-      { symbol: 'US30', name: 'Dow Jones 30', tag: 'US Index', defaultPrice: 43210.0, change: '+0.74%', isPositive: true, decimals: 1 },
-      { symbol: 'BTCUSD', name: 'Bitcoin / USD', tag: 'Crypto', defaultPrice: 68420.0, change: '+3.18%', isPositive: true, decimals: 2 },
-      { symbol: 'NAS100', name: 'Nasdaq 100', tag: 'Tech Index', defaultPrice: 20180.0, change: '+1.12%', isPositive: true, decimals: 1 }
+      { symbol: 'XAUUSD', tvSymbol: 'OANDA:XAUUSD', feed: 'OANDA', name: 'Gold / USD', tag: 'Metals' },
+      { symbol: 'EURUSD', tvSymbol: 'OANDA:EURUSD', feed: 'OANDA', name: 'Euro / USD', tag: 'FX Major' },
+      { symbol: 'GBPUSD', tvSymbol: 'OANDA:GBPUSD', feed: 'OANDA', name: 'Pound / USD', tag: 'FX Major' },
+      { symbol: 'US30', tvSymbol: 'FOREXCOM:US30', feed: 'FOREXCOM', name: 'Dow Jones 30', tag: 'US Index' },
+      { symbol: 'BTCUSD', tvSymbol: 'BITSTAMP:BTCUSD', feed: 'BITSTAMP', name: 'Bitcoin / USD', tag: 'Crypto' },
+      { symbol: 'NAS100', tvSymbol: 'FOREXCOM:NAS100', feed: 'FOREXCOM', name: 'Nasdaq 100', tag: 'Tech Index' }
     ];
+
+    const TIMEFRAME_MAP = {
+      '1m': '1',
+      '5m': '5',
+      '15m': '15',
+      '1h': '60',
+      '1d': 'D'
+    };
 
     let currentChartSymbol = 'XAUUSD';
     let currentChartTimeframe = '15m';
     let currentChartMode = 'candles'; // 'candles' | 'area'
-    let chartIndicators = { ema: true, smc: true, vol: true };
-    let currentCandles = [];
-    let currentLivePrice = 2724.80;
-    let currentPrevPrice = 2724.80;
-    let currentGraphData = null;
-    let tradingEventSource = null;
-    let streamTickCount = 1842;
-    let fallbackTickInterval = null;
+    let showChartEma = true;
+
+    function getResponsiveChartHeight() {
+      return window.innerWidth < 640 ? 440 : 560;
+    }
 
     function renderChartAssetSwitcher() {
       const container = document.getElementById('chart-asset-switcher');
@@ -2742,8 +2639,6 @@
 
       container.innerHTML = TRADING_OPTIONS.map(opt => {
         const isSelected = opt.symbol === currentChartSymbol;
-        const decimals = opt.decimals;
-        const displayPrice = isSelected ? Number(currentLivePrice).toFixed(decimals) : Number(opt.defaultPrice).toFixed(decimals);
 
         return `
           <button 
@@ -2761,37 +2656,93 @@
               <span class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-white/5 text-slate-400">${opt.tag}</span>
             </div>
             <div class="text-xs text-slate-400 truncate mb-1.5 font-light">${opt.name}</div>
-            <div class="flex items-baseline justify-between">
-              <span class="font-mono text-xs font-bold ${isSelected ? 'text-[#FFD166]' : 'text-slate-200'}" id="asset-price-${opt.symbol}">${displayPrice}</span>
-              <span class="text-[10px] font-mono font-semibold ${opt.isPositive ? 'text-emerald-400' : 'text-rose-400'}">${opt.change}</span>
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-[10px] text-slate-400">${opt.feed}</span>
+              <span class="inline-flex items-center gap-1 text-[10px] font-mono font-semibold ${isSelected ? 'text-[#FF9D42]' : 'text-emerald-400'}">
+                <span class="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                LIVE
+              </span>
             </div>
           </button>
         `;
       }).join('');
     }
 
+    function updateChartHeaderMetadata() {
+      const opt = TRADING_OPTIONS.find(o => o.symbol === currentChartSymbol) || TRADING_OPTIONS[0];
+      const metaEl = document.getElementById('chart-active-meta');
+      const symEl = document.getElementById('chart-hero-symbol');
+      const tvSymEl = document.getElementById('chart-hero-tv-symbol');
+      if (metaEl) metaEl.innerText = `${opt.name} // ${opt.tag}`;
+      if (symEl) symEl.innerText = opt.symbol;
+      if (tvSymEl) tvSymEl.innerText = opt.tvSymbol;
+    }
+
+    function renderTradingViewChart() {
+      const container = document.getElementById('tv-live-chart-container');
+      if (!container) return;
+
+      const opt = TRADING_OPTIONS.find(o => o.symbol === currentChartSymbol) || TRADING_OPTIONS[0];
+      const chartHeight = getResponsiveChartHeight();
+      container.style.height = chartHeight + 'px';
+      container.innerHTML = '';
+
+      const widgetDiv = document.createElement('div');
+      widgetDiv.className = 'tradingview-widget-container__widget';
+      widgetDiv.style.height = chartHeight + 'px';
+      widgetDiv.style.width = '100%';
+      container.appendChild(widgetDiv);
+
+      const script = document.createElement('script');
+      script.src = 'https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
+      script.type = 'text/javascript';
+      script.async = true;
+      script.textContent = JSON.stringify({
+        autosize: false,
+        width: '100%',
+        height: chartHeight,
+        symbol: opt.tvSymbol,
+        interval: TIMEFRAME_MAP[currentChartTimeframe] || '15',
+        timezone: 'Etc/UTC',
+        theme: 'dark',
+        style: currentChartMode === 'candles' ? '1' : '3',
+        locale: 'en',
+        backgroundColor: '#06080d',
+        gridColor: 'rgba(255, 255, 255, 0.06)',
+        withdateranges: true,
+        hide_top_toolbar: false,
+        hide_side_toolbar: false,
+        hide_legend: false,
+        hide_volume: false,
+        allow_symbol_change: true,
+        save_image: false,
+        calendar: false,
+        watchlist: TRADING_OPTIONS.map(o => o.tvSymbol),
+        studies: showChartEma ? [{ id: 'MAExp@tv-basicstudies', inputs: { length: 20 } }] : [],
+        support_host: 'https://www.tradingview.com'
+      });
+
+      container.appendChild(script);
+    }
+
     function setChartSymbol(symbol) {
       if (currentChartSymbol === symbol) return;
       currentChartSymbol = symbol;
-      const opt = TRADING_OPTIONS.find(o => o.symbol === symbol) || TRADING_OPTIONS[0];
-      currentLivePrice = opt.defaultPrice;
-      currentPrevPrice = opt.defaultPrice;
-
       renderChartAssetSwitcher();
-      loadChartData(symbol, currentChartTimeframe);
-      setupTradingStream(symbol);
+      updateChartHeaderMetadata();
+      renderTradingViewChart();
     }
 
     function setChartTimeframe(tf) {
       currentChartTimeframe = tf;
       document.querySelectorAll('#timeframe-buttons .tf-btn').forEach(btn => {
         if (btn.dataset.tf === tf) {
-          btn.className = 'tf-btn px-2.5 py-1 rounded-lg bg-[#FF6B00]/20 text-[#FFD166] border border-[#FF6B00]/40 font-bold';
+          btn.className = 'tf-btn px-2.5 py-1 rounded-lg text-xs font-mono uppercase font-bold transition-all cursor-pointer bg-white/15 text-[#FF9D42] border border-[#FF6B00]/40';
         } else {
-          btn.className = 'tf-btn px-2.5 py-1 rounded-lg text-slate-400 hover:text-white';
+          btn.className = 'tf-btn px-2.5 py-1 rounded-lg text-xs font-mono uppercase font-bold transition-all cursor-pointer text-slate-400 hover:text-white';
         }
       });
-      loadChartData(currentChartSymbol, tf);
+      renderTradingViewChart();
     }
 
     function setChartMode(mode) {
@@ -2800,507 +2751,40 @@
       const btnArea = document.getElementById('btn-mode-area');
 
       if (mode === 'candles') {
-        btnCandles.className = 'px-2.5 py-1 rounded-lg bg-[#FF6B00]/20 text-[#FFD166] border border-[#FF6B00]/40 font-bold text-[11px] flex items-center gap-1';
-        btnArea.className = 'px-2.5 py-1 rounded-lg text-slate-400 hover:text-white text-[11px] flex items-center gap-1';
+        btnCandles.className = 'px-3 py-1 rounded-lg text-xs font-mono flex items-center gap-1.5 transition-all cursor-pointer bg-[#FF6B00] text-black font-bold shadow';
+        btnArea.className = 'px-3 py-1 rounded-lg text-xs font-mono flex items-center gap-1.5 transition-all cursor-pointer text-slate-400 hover:text-white';
       } else {
-        btnArea.className = 'px-2.5 py-1 rounded-lg bg-[#FF6B00]/20 text-[#FFD166] border border-[#FF6B00]/40 font-bold text-[11px] flex items-center gap-1';
-        btnCandles.className = 'px-2.5 py-1 rounded-lg text-slate-400 hover:text-white text-[11px] flex items-center gap-1';
+        btnArea.className = 'px-3 py-1 rounded-lg text-xs font-mono flex items-center gap-1.5 transition-all cursor-pointer bg-[#FF6B00] text-black font-bold shadow';
+        btnCandles.className = 'px-3 py-1 rounded-lg text-xs font-mono flex items-center gap-1.5 transition-all cursor-pointer text-slate-400 hover:text-white';
       }
-      renderLiveChart();
+      renderTradingViewChart();
     }
 
     function toggleChartIndicator(key) {
-      chartIndicators[key] = !chartIndicators[key];
-      const btn = document.getElementById('btn-ind-' + key);
-      if (!btn) return;
-
-      if (key === 'ema') {
-        btn.className = chartIndicators.ema 
-          ? 'px-2 py-1 rounded-lg text-[10px] bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 font-semibold' 
-          : 'px-2 py-1 rounded-lg text-[10px] bg-white/5 text-slate-500 border border-white/5 font-semibold';
-      } else if (key === 'smc') {
-        btn.className = chartIndicators.smc 
-          ? 'px-2 py-1 rounded-lg text-[10px] bg-purple-500/20 text-purple-300 border border-purple-500/40 font-semibold' 
-          : 'px-2 py-1 rounded-lg text-[10px] bg-white/5 text-slate-500 border border-white/5 font-semibold';
-      } else if (key === 'vol') {
-        btn.className = chartIndicators.vol 
-          ? 'px-2 py-1 rounded-lg text-[10px] bg-amber-500/20 text-amber-300 border border-amber-500/40 font-semibold' 
-          : 'px-2 py-1 rounded-lg text-[10px] bg-white/5 text-slate-500 border border-white/5 font-semibold';
+      if (key !== 'ema') return;
+      showChartEma = !showChartEma;
+      const btn = document.getElementById('btn-ind-ema');
+      if (btn) {
+        btn.className = showChartEma
+          ? 'px-2.5 py-1.5 rounded-xl border text-[11px] font-mono transition-all cursor-pointer border-cyan-500/50 bg-cyan-500/10 text-cyan-300'
+          : 'px-2.5 py-1.5 rounded-xl border text-[11px] font-mono transition-all cursor-pointer border-white/10 bg-transparent text-slate-500';
       }
-      renderLiveChart();
-    }
-
-    async function loadChartData(symbol, tf) {
-      const statusText = document.getElementById('chart-status-text');
-      const statusDot = document.getElementById('chart-status-dot');
-      if (statusText) statusText.innerText = 'SYNCING';
-      if (statusDot) statusDot.className = 'h-2.5 w-2.5 rounded-full bg-amber-400';
-
-      try {
-        const res = await fetch(`http://localhost:5000/api/trading-graph/${symbol}?timeframe=${tf}`);
-        if (!res.ok) throw new Error('API offline');
-        const data = await res.json();
-        if (data.success && data.candles && data.candles.length > 0) {
-          currentGraphData = data;
-          currentCandles = data.candles;
-          currentLivePrice = data.currentPrice;
-          currentPrevPrice = data.currentPrice;
-          if (data.orderBook) updateOrderBookUI(data.orderBook, symbol);
-          if (statusText) statusText.innerText = 'LIVE ENGINE';
-          if (statusDot) statusDot.className = 'h-2.5 w-2.5 rounded-full bg-emerald-400 animate-pulse';
-          renderLiveChart();
-          return;
-        }
-      } catch (err) {
-        // Fallback to generating realistic candlestick sequence
-        generateFallbackCandles(symbol);
-        if (statusText) statusText.innerText = 'LIVE ENGINE (LOCAL)';
-        if (statusDot) statusDot.className = 'h-2.5 w-2.5 rounded-full bg-emerald-400 animate-pulse';
-      }
-      renderLiveChart();
-    }
-
-    function generateFallbackCandles(symbol) {
-      const opt = TRADING_OPTIONS.find(o => o.symbol === symbol) || TRADING_OPTIONS[0];
-      let base = opt.defaultPrice;
-      const count = 45;
-      const arr = [];
-      const now = Date.now();
-      const stepMs = 15 * 60 * 1000;
-      let prevEma = base;
-
-      for (let i = count; i >= 0; i--) {
-        const time = new Date(now - i * stepMs).toISOString();
-        const delta = (Math.random() - 0.485) * (base * 0.003);
-        const open = base;
-        const close = base + delta;
-        const high = Math.max(open, close) + Math.random() * (base * 0.0018);
-        const low = Math.min(open, close) - Math.random() * (base * 0.0018);
-        const volume = Math.floor(250 + Math.random() * 2200);
-        const ema20 = Number((close * 0.095 + prevEma * 0.905).toFixed(opt.decimals));
-        prevEma = ema20;
-
-        arr.push({ time, open, high, low, close, volume, ema20 });
-        base = close;
-      }
-      currentCandles = arr;
-      currentLivePrice = arr[arr.length - 1].close;
-      currentPrevPrice = currentLivePrice;
-    }
-
-    function setupTradingStream(symbol) {
-      if (tradingEventSource) {
-        tradingEventSource.close();
-        tradingEventSource = null;
-      }
-      if (fallbackTickInterval) {
-        clearInterval(fallbackTickInterval);
-        fallbackTickInterval = null;
-      }
-
-      try {
-        const es = new EventSource(`http://localhost:5000/api/trading-stream/${symbol}`);
-        tradingEventSource = es;
-
-        es.onopen = () => {
-          const statusText = document.getElementById('chart-status-text');
-          if (statusText) statusText.innerText = 'LIVE ENGINE';
-        };
-
-        es.onmessage = (event) => {
-          try {
-            const payload = JSON.parse(event.data);
-            if (payload.type === 'tick') {
-              onLiveTickReceived(payload.price, payload.orderBook);
-            }
-          } catch (e) {}
-        };
-
-        es.onerror = () => {
-          // Fallback to client-side tick simulation if backend stream closed
-          startClientSideTickSim(symbol);
-        };
-      } catch (e) {
-        startClientSideTickSim(symbol);
-      }
-    }
-
-    function startClientSideTickSim(symbol) {
-      if (fallbackTickInterval) return;
-      fallbackTickInterval = setInterval(() => {
-        if (currentCandles.length === 0) return;
-        const opt = TRADING_OPTIONS.find(o => o.symbol === symbol) || TRADING_OPTIONS[0];
-        const step = opt.symbol === 'BTCUSD' ? 12.0 : (opt.symbol === 'XAUUSD' ? 0.35 : (opt.symbol === 'US30' ? 4.5 : 0.00018));
-        const delta = (Math.random() - 0.49) * step;
-        const newPrice = Math.max(0.0001, currentLivePrice + delta);
-        onLiveTickReceived(newPrice, null);
-      }, 1000);
-    }
-
-    function onLiveTickReceived(newPrice, orderBook) {
-      currentPrevPrice = currentLivePrice;
-      currentLivePrice = newPrice;
-      streamTickCount++;
-
-      const tickEl = document.getElementById('stream-ticks-counter');
-      if (tickEl) tickEl.innerText = streamTickCount.toLocaleString();
-
-      const opt = TRADING_OPTIONS.find(o => o.symbol === currentChartSymbol) || TRADING_OPTIONS[0];
-      const dec = opt.decimals;
-
-      // Update Hero Price & Flash effect
-      const heroPrice = document.getElementById('chart-hero-price');
-      if (heroPrice) {
-        heroPrice.innerText = Number(newPrice).toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec });
-        if (newPrice > currentPrevPrice) {
-          heroPrice.className = 'text-2xl font-black font-mono text-emerald-400 transition-colors scale-[1.03] inline-block';
-          setTimeout(() => { heroPrice.className = 'text-2xl font-black font-mono text-emerald-400 transition-colors inline-block'; }, 400);
-        } else if (newPrice < currentPrevPrice) {
-          heroPrice.className = 'text-2xl font-black font-mono text-rose-400 transition-colors scale-[1.03] inline-block';
-          setTimeout(() => { heroPrice.className = 'text-2xl font-black font-mono text-rose-400 transition-colors inline-block'; }, 400);
-        }
-      }
-
-      // Update switcher price
-      const switcherPriceEl = document.getElementById('asset-price-' + currentChartSymbol);
-      if (switcherPriceEl) switcherPriceEl.innerText = Number(newPrice).toFixed(dec);
-
-      // Update forming candle
-      if (currentCandles && currentCandles.length > 0) {
-        const last = currentCandles[currentCandles.length - 1];
-        last.close = newPrice;
-        if (newPrice > last.high) last.high = newPrice;
-        if (newPrice < last.low) last.low = newPrice;
-        last.volume = (last.volume || 100) + 3;
-        last.ema20 = Number((newPrice * 0.095 + (last.ema20 || newPrice) * 0.905).toFixed(dec));
-
-        // Update OHLC readout
-        const oEl = document.getElementById('ohlc-o');
-        const hEl = document.getElementById('ohlc-h');
-        const lEl = document.getElementById('ohlc-l');
-        const cEl = document.getElementById('ohlc-c');
-        const vEl = document.getElementById('ohlc-v');
-        if (oEl) oEl.innerText = Number(last.open).toFixed(dec);
-        if (hEl) hEl.innerText = Number(last.high).toFixed(dec);
-        if (lEl) lEl.innerText = Number(last.low).toFixed(dec);
-        if (cEl) cEl.innerText = Number(last.close).toFixed(dec);
-        if (vEl) vEl.innerText = last.volume.toLocaleString();
-      }
-
-      if (orderBook) {
-        updateOrderBookUI(orderBook, currentChartSymbol);
-      } else {
-        simulateOrderBookUI(newPrice, opt);
-      }
-
-      renderLiveChart();
-    }
-
-    function updateOrderBookUI(ob, symbol) {
-      if (!ob) return;
-      const opt = TRADING_OPTIONS.find(o => o.symbol === symbol) || TRADING_OPTIONS[0];
-      const dec = opt.decimals;
-
-      const pressureBar = document.getElementById('ob-pressure-bar');
-      const bidPctEl = document.getElementById('ob-bid-pct');
-      const askPctEl = document.getElementById('ob-ask-pct');
-      if (pressureBar && bidPctEl && askPctEl) {
-        const ratio = Math.min(85, Math.max(15, ob.bidAskRatio || 52));
-        pressureBar.style.width = ratio + '%';
-        bidPctEl.innerText = ratio.toFixed(1) + '% Bids';
-        askPctEl.innerText = (100 - ratio).toFixed(1) + '% Asks';
-      }
-
-      const spreadEl = document.getElementById('ob-spread-val');
-      if (spreadEl && ob.spread) spreadEl.innerText = ob.spread + ' pts';
-
-      const asksList = document.getElementById('ob-asks-list');
-      if (asksList && ob.asks) {
-        asksList.innerHTML = ob.asks.slice(0, 5).reverse().map(a => `
-          <div class="flex justify-between items-center py-0.5 px-2 rounded bg-rose-500/5 text-rose-400 relative overflow-hidden">
-            <div class="absolute right-0 top-0 bottom-0 bg-rose-500/15 pointer-events-none" style="width: ${Math.min(100, (a.volume / 20) * 100)}%"></div>
-            <span class="font-bold relative z-10">${Number(a.price).toFixed(dec)}</span>
-            <span class="text-slate-400 relative z-10">${a.volume}</span>
-          </div>
-        `).join('');
-      }
-
-      const bidsList = document.getElementById('ob-bids-list');
-      if (bidsList && ob.bids) {
-        bidsList.innerHTML = ob.bids.slice(0, 5).map(b => `
-          <div class="flex justify-between items-center py-0.5 px-2 rounded bg-emerald-500/5 text-emerald-400 relative overflow-hidden">
-            <div class="absolute right-0 top-0 bottom-0 bg-emerald-500/15 pointer-events-none" style="width: ${Math.min(100, (b.volume / 20) * 100)}%"></div>
-            <span class="font-bold relative z-10">${Number(b.price).toFixed(dec)}</span>
-            <span class="text-slate-400 relative z-10">${b.volume}</span>
-          </div>
-        `).join('');
-      }
-    }
-
-    function simulateOrderBookUI(price, opt) {
-      const step = opt.symbol === 'BTCUSD' ? 4.0 : (opt.symbol === 'XAUUSD' ? 0.15 : 0.0001);
-      const asks = [
-        { price: price + step * 5, volume: Math.floor(12 + Math.random()*20) },
-        { price: price + step * 4, volume: Math.floor(18 + Math.random()*25) },
-        { price: price + step * 3, volume: Math.floor(22 + Math.random()*30) },
-        { price: price + step * 2, volume: Math.floor(35 + Math.random()*40) },
-        { price: price + step * 1, volume: Math.floor(50 + Math.random()*50) }
-      ];
-      const bids = [
-        { price: price - step * 1, volume: Math.floor(55 + Math.random()*45) },
-        { price: price - step * 2, volume: Math.floor(38 + Math.random()*35) },
-        { price: price - step * 3, volume: Math.floor(25 + Math.random()*30) },
-        { price: price - step * 4, volume: Math.floor(19 + Math.random()*25) },
-        { price: price - step * 5, volume: Math.floor(14 + Math.random()*20) }
-      ];
-      updateOrderBookUI({ asks, bids, bidAskRatio: 52.4 + (Math.random()-0.5)*4, spread: (step*1.2).toFixed(dec === 4 ? 4 : 2) }, opt.symbol);
-    }
-
-    // Render Live SVG Chart (Candles, Area, EMA, SMC, Volumes, Beacon, Crosshair)
-    function renderLiveChart() {
-      const svg = document.getElementById('live-trading-svg');
-      if (!svg || !currentCandles || currentCandles.length === 0) return;
-
-      const opt = TRADING_OPTIONS.find(o => o.symbol === currentChartSymbol) || TRADING_OPTIONS[0];
-      const dec = opt.decimals;
-
-      const chartW = 1000;
-      const chartH = 460;
-      const padLeft = 15;
-      const padRight = 75;
-      const padTop = 25;
-      const padBottom = 45;
-      const innerW = chartW - padLeft - padRight;
-      const innerH = chartH - padTop - padBottom;
-
-      const allPrices = currentCandles.flatMap(c => [c.high, c.low, c.open, c.close]);
-      const rawMin = Math.min(...allPrices);
-      const rawMax = Math.max(...allPrices);
-      const pricePadding = (rawMax - rawMin) * 0.1 || (rawMin * 0.005);
-      const minPrice = rawMin - pricePadding;
-      const maxPrice = rawMax + pricePadding;
-      const priceSpan = maxPrice - minPrice || 1;
-
-      const getY = (p) => padTop + innerH - ((p - minPrice) / priceSpan) * innerH;
-      const getX = (i) => padLeft + (i / (currentCandles.length - 1)) * innerW;
-
-      // 1. Gridlines
-      const gridG = document.getElementById('svg-grid');
-      const axesG = document.getElementById('svg-axes');
-      if (gridG && axesG) {
-        let gridHtml = '';
-        let axesHtml = '';
-        const steps = 5;
-        for (let i = 0; i <= steps; i++) {
-          const ratio = i / steps;
-          const y = padTop + innerH * ratio;
-          const p = maxPrice - ratio * priceSpan;
-          gridHtml += `<line x1="${padLeft}" y1="${y}" x2="${padLeft + innerW}" y2="${y}" stroke="rgba(255,255,255,0.06)" stroke-dasharray="3,3" stroke-width="1" />`;
-          axesHtml += `<text x="${padLeft + innerW + 8}" y="${y + 4}" fill="#64748b" font-family="monospace" font-size="10" font-weight="bold">${Number(p).toFixed(dec)}</text>`;
-        }
-        gridG.innerHTML = gridHtml;
-        axesG.innerHTML = axesHtml;
-      }
-
-      // 2. SMC Order Blocks
-      const smcG = document.getElementById('svg-smc-zones');
-      if (smcG) {
-        if (chartIndicators.smc && currentCandles.length > 15) {
-          const bullPrice = minPrice + priceSpan * 0.22;
-          const bearPrice = maxPrice - priceSpan * 0.18;
-          const bullY = getY(bullPrice);
-          const bearY = getY(bearPrice);
-          const zoneH = innerH * 0.09;
-
-          smcG.innerHTML = `
-            <!-- Bullish Demand Zone -->
-            <rect x="${padLeft + innerW * 0.1}" y="${bullY}" width="${innerW * 0.9}" height="${zoneH}" fill="#10b981" fill-opacity="0.10" stroke="#10b981" stroke-opacity="0.4" stroke-dasharray="4,3" rx="4" />
-            <text x="${padLeft + innerW * 0.12}" y="${bullY + 14}" fill="#34d399" font-family="monospace" font-size="9" font-weight="bold">SMC BULLISH DEMAND (DISCOUNT)</text>
-            
-            <!-- Bearish Supply Zone -->
-            <rect x="${padLeft + innerW * 0.2}" y="${bearY}" width="${innerW * 0.8}" height="${zoneH}" fill="#f43f5e" fill-opacity="0.10" stroke="#f43f5e" stroke-opacity="0.4" stroke-dasharray="4,3" rx="4" />
-            <text x="${padLeft + innerW * 0.22}" y="${bearY + 14}" fill="#fb7185" font-family="monospace" font-size="9" font-weight="bold">SMC BEARISH SUPPLY (PREMIUM)</text>
-          `;
-        } else {
-          smcG.innerHTML = '';
-        }
-      }
-
-      // 3. Volume Depth Bars
-      const volG = document.getElementById('svg-volume');
-      if (volG) {
-        if (chartIndicators.vol) {
-          const maxVol = Math.max(...currentCandles.map(c => c.volume || 100));
-          const volMaxH = innerH * 0.18;
-          const candleW = Math.max(3, Math.min(14, (innerW / currentCandles.length) * 0.7));
-
-          volG.innerHTML = currentCandles.map((c, i) => {
-            const x = getX(i);
-            const vH = ((c.volume || 100) / maxVol) * volMaxH;
-            const y = padTop + innerH - vH;
-            const isBull = c.close >= c.open;
-            const color = isBull ? '#10b981' : '#f43f5e';
-            return `<rect x="${x - candleW/2}" y="${y}" width="${candleW}" height="${vH}" fill="${color}" fill-opacity="0.25" rx="1" />`;
-          }).join('');
-        } else {
-          volG.innerHTML = '';
-        }
-      }
-
-      // 4. Candlesticks Layer
-      const candlesG = document.getElementById('svg-candles');
-      const areaG = document.getElementById('svg-area-layer');
-      if (candlesG && areaG) {
-        if (currentChartMode === 'candles') {
-          areaG.innerHTML = '';
-          const candleW = Math.max(3, Math.min(14, (innerW / currentCandles.length) * 0.7));
-
-          candlesG.innerHTML = currentCandles.map((c, i) => {
-            const x = getX(i);
-            const openY = getY(c.open);
-            const closeY = getY(c.close);
-            const highY = getY(c.high);
-            const lowY = getY(c.low);
-            const isBull = c.close >= c.open;
-            const color = isBull ? '#10b981' : '#f43f5e';
-            const bodyY = Math.min(openY, closeY);
-            const bodyH = Math.max(2, Math.abs(closeY - openY));
-
-            return `
-              <g class="candle-item" data-index="${i}">
-                <line x1="${x}" y1="${highY}" x2="${x}" y2="${lowY}" stroke="${color}" stroke-width="1.2" />
-                <rect x="${x - candleW/2}" y="${bodyY}" width="${candleW}" height="${bodyH}" rx="1.5" fill="${color}" stroke="${color}" stroke-width="0.5" />
-              </g>
-            `;
-          }).join('');
-        } else {
-          candlesG.innerHTML = '';
-          // Area Mode: Smooth gradient spline
-          let areaPath = '';
-          let linePath = '';
-          currentCandles.forEach((c, i) => {
-            const x = getX(i);
-            const y = getY(c.close);
-            if (i === 0) {
-              linePath = `M ${x} ${y}`;
-              areaPath = `M ${x} ${y}`;
-            } else {
-              linePath += ` L ${x} ${y}`;
-              areaPath += ` L ${x} ${y}`;
-            }
-          });
-          const lastX = getX(currentCandles.length - 1);
-          const firstX = getX(0);
-          const baseY = padTop + innerH;
-          areaPath += ` L ${lastX} ${baseY} L ${firstX} ${baseY} Z`;
-
-          areaG.innerHTML = `
-            <path d="${areaPath}" fill="url(#chartAreaGrad)" />
-            <path d="${linePath}" fill="none" stroke="#FF6B00" stroke-width="2.5" stroke-linecap="round" />
-          `;
-        }
-      }
-
-      // 5. EMA 20 Line
-      const emaG = document.getElementById('svg-ema-line');
-      if (emaG) {
-        if (chartIndicators.ema) {
-          let emaPath = '';
-          currentCandles.forEach((c, i) => {
-            const x = getX(i);
-            const y = getY(c.ema20 || c.close);
-            emaPath += i === 0 ? `M ${x} ${y}` : ` L ${x} ${y}`;
-          });
-          emaG.innerHTML = `<path d="${emaPath}" fill="none" stroke="#06b6d4" stroke-width="1.8" stroke-dasharray="4,2" opacity="0.85" />`;
-        } else {
-          emaG.innerHTML = '';
-        }
-      }
-
-      // 6. Live Price Beacon Line & Right-hand Badge
-      const beaconG = document.getElementById('svg-live-beacon');
-      if (beaconG) {
-        const beaconY = getY(currentLivePrice);
-        const isUp = currentLivePrice >= currentPrevPrice;
-        const beaconColor = isUp ? '#10b981' : '#f43f5e';
-        const formattedLive = Number(currentLivePrice).toFixed(dec);
-
-        beaconG.innerHTML = `
-          <line x1="${padLeft}" y1="${beaconY}" x2="${padLeft + innerW}" y2="${beaconY}" stroke="#FF6B00" stroke-width="1.2" stroke-dasharray="4,3" opacity="0.8" />
-          <g transform="translate(${padLeft + innerW + 4}, ${beaconY - 11})">
-            <rect x="0" y="0" width="66" height="22" rx="6" fill="#FF6B00" />
-            <text x="33" y="14" fill="#ffffff" font-family="monospace" font-size="10" font-weight="900" text-anchor="middle">${formattedLive}</text>
-          </g>
-          <circle cx="${padLeft + innerW}" cy="${beaconY}" r="4" fill="#FF6B00" class="animate-ping" opacity="0.75" />
-          <circle cx="${padLeft + innerW}" cy="${beaconY}" r="3" fill="#ffffff" />
-        `;
-      }
-    }
-
-    // Chart Mouse Tracking for Crosshair & Tooltip
-    function initChartCrosshair() {
-      const svg = document.getElementById('live-trading-svg');
-      const tooltip = document.getElementById('chart-tooltip');
-      const crossG = document.getElementById('svg-crosshair');
-      if (!svg || !tooltip || !crossG) return;
-
-      const opt = TRADING_OPTIONS.find(o => o.symbol === currentChartSymbol) || TRADING_OPTIONS[0];
-
-      svg.addEventListener('mousemove', (e) => {
-        if (!currentCandles || currentCandles.length === 0) return;
-        const rect = svg.getBoundingClientRect();
-        const mouseX = e.clientX - rect.left;
-        const mouseY = e.clientY - rect.top;
-
-        const scaleX = 1000 / rect.width;
-        const scaleY = 460 / rect.height;
-        const adjX = mouseX * scaleX;
-        const adjY = mouseY * scaleY;
-
-        const padLeft = 15;
-        const padRight = 75;
-        const innerW = 1000 - padLeft - padRight;
-        const ratio = Math.max(0, Math.min(1, (adjX - padLeft) / innerW));
-        const idx = Math.round(ratio * (currentCandles.length - 1));
-        const candle = currentCandles[idx];
-        if (!candle) return;
-
-        const dec = opt.decimals;
-        const candleX = padLeft + (idx / (currentCandles.length - 1)) * innerW;
-
-        // Draw crosshair lines
-        crossG.innerHTML = `
-          <line x1="${candleX}" y1="25" x2="${candleX}" y2="415" stroke="rgba(255,255,255,0.25)" stroke-width="1" stroke-dasharray="3,3" />
-          <line x1="${padLeft}" y1="${adjY}" x2="${padLeft + innerW}" y2="${adjY}" stroke="rgba(255,255,255,0.25)" stroke-width="1" stroke-dasharray="3,3" />
-        `;
-
-        // Update Tooltip
-        const dateStr = new Date(candle.time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-        document.getElementById('tip-time').innerText = dateStr + ' // ' + currentChartSymbol;
-        document.getElementById('tip-price').innerText = Number(candle.close).toFixed(dec);
-        document.getElementById('tip-high').innerText = Number(candle.high).toFixed(dec);
-        document.getElementById('tip-low').innerText = Number(candle.low).toFixed(dec);
-        document.getElementById('tip-vol').innerText = (candle.volume || 100).toLocaleString();
-
-        tooltip.classList.remove('hidden');
-        const tipW = 160;
-        const tipX = Math.min(rect.width - tipW - 10, Math.max(10, mouseX + 15));
-        const tipY = Math.min(rect.height - 100, Math.max(10, mouseY - 50));
-        tooltip.style.left = tipX + 'px';
-        tooltip.style.top = tipY + 'px';
-      });
-
-      svg.addEventListener('mouseleave', () => {
-        crossG.innerHTML = '';
-        tooltip.classList.add('hidden');
-      });
+      renderTradingViewChart();
     }
 
     function initLiveTradingStation() {
       renderChartAssetSwitcher();
-      loadChartData(currentChartSymbol, currentChartTimeframe);
-      setupTradingStream(currentChartSymbol);
-      initChartCrosshair();
+      updateChartHeaderMetadata();
+      renderTradingViewChart();
+
+      let lastMobileState = window.innerWidth < 640;
+      window.addEventListener('resize', () => {
+        const isMobile = window.innerWidth < 640;
+        if (isMobile !== lastMobileState) {
+          lastMobileState = isMobile;
+          renderTradingViewChart();
+        }
+      });
     }
 
     // =========================================================================
