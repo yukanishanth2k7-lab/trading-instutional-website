@@ -24,7 +24,7 @@ export default function AlgoTradingPage({ navigate }) {
 
   const handleNav = (path) => {
     navigate(path);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo(0, 0);
   };
 
   // Performance simulation calculations
@@ -120,10 +120,6 @@ export default function AlgoTradingPage({ navigate }) {
 
   return (
     <div className="relative pt-24 pb-24 bg-[#07090e] text-[#F8FAFC]">
-      {/* Subtle atmospheric depth instead of blinding orange flares */}
-      <div className="absolute top-10 left-1/3 w-[500px] h-[300px] bg-[#FF6B00]/5 rounded-full blur-[140px] pointer-events-none" />
-      <div className="absolute top-96 right-10 w-[400px] h-[300px] bg-cyan-500/5 rounded-full blur-[130px] pointer-events-none" />
-
       {/* Hero Section */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-16 relative z-10">
         <div className="text-center max-w-4xl mx-auto">
@@ -138,7 +134,7 @@ export default function AlgoTradingPage({ navigate }) {
           </h1>
 
           <p className="mt-6 text-lg sm:text-xl text-[#A3A3A3] leading-relaxed max-w-3xl mx-auto font-light">
-            RSP builds system-driven trading automation and reporting for serious traders who need consistency under pressure. Execute with discipline, reduce risk exposure, and review performance with clarity.
+            Qypulse (a daughter company of Reverie Synaptic Pulse) builds system-driven algorithmic trading software and reporting for serious traders who need consistency under pressure. Execute with discipline, reduce risk exposure, and review performance with clarity.
           </p>
 
           <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
@@ -148,13 +144,6 @@ export default function AlgoTradingPage({ navigate }) {
             >
               <span>Book Discovery Protocol</span>
               <ArrowRight className="w-4 h-4 text-[#050505]" />
-            </button>
-            <button
-              onClick={() => handleNav('/portfolio')}
-              className="px-8 py-4 rounded-xl glass-card border border-white/10 text-[#F5F5F0] hover:text-[#FF9D42] font-mono text-xs uppercase tracking-wider flex items-center gap-2 transition-all"
-            >
-              <span>Verified Case: 89.4% Win Rate System</span>
-              <ChevronRight className="w-4 h-4 text-[#FF6B00]" />
             </button>
           </div>
         </div>
@@ -494,7 +483,7 @@ export default function AlgoTradingPage({ navigate }) {
             Ready to deploy institutional algorithmic automation?
           </h3>
           <p className="text-[#A3A3A3] text-sm max-w-2xl mx-auto mb-8 font-light">
-            Join RSP’s exclusive network of serious traders leveraging institutional-grade systems for consistent, disciplined returns.
+            Join Qypulse’s network of serious traders leveraging institutional-grade systems engineered with parent company Reverie Synaptic Pulse for consistent, disciplined returns.
           </p>
           <div className="flex flex-wrap justify-center gap-4">
             <button

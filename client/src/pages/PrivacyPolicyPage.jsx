@@ -4,7 +4,7 @@ import { Shield, ArrowLeft } from 'lucide-react';
 export default function PrivacyPolicyPage({ navigate }) {
   const handleNav = (path) => {
     navigate(path);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo(0, 0);
   };
 
   return (
@@ -35,7 +35,7 @@ export default function PrivacyPolicyPage({ navigate }) {
 
           <div className="space-y-6 text-sm text-[#A3A3A3] leading-relaxed font-sans border-t border-white/10 pt-6 font-light">
             <p>
-              Reverie Synaptic Pulse (&quot;RSP&quot;, &quot;we&quot;, &quot;us&quot;) is committed to safeguarding user data across our website and algorithmic software deployments.
+              Qypulse (a daughter company of Reverie Synaptic Pulse, &quot;RSP&quot;) is committed to safeguarding user data across our website and algorithmic software deployments.
             </p>
 
             <h3 className="font-heading font-bold text-[#F5F5F0] text-lg">

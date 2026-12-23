@@ -4,7 +4,7 @@ import { AlertTriangle, ShieldAlert, FileText, ArrowLeft } from 'lucide-react';
 export default function RiskDisclosurePage({ navigate }) {
   const handleNav = (path) => {
     navigate(path);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo(0, 0);
   };
 
   return (
@@ -42,7 +42,7 @@ export default function RiskDisclosurePage({ navigate }) {
               1. Non-Custodial Operating Principle
             </h3>
             <p>
-              Reverie Synaptic Pulse (RSP) operates strictly on a <strong className="text-[#F5F5F0]">non-custodial software and technology provision model</strong>. RSP does not accept, hold, custody, or deposit client investment capital. All investor and trader funds remain exclusively in client-owned accounts at their independently chosen, regulated brokerage institutions. RSP connects purely via API, MQL5 client terminal execution, and software bridges.
+              Qypulse — a daughter company of Reverie Synaptic Pulse (&quot;RSP&quot;) — operates strictly on a <strong className="text-[#F5F5F0]">non-custodial software and technology provision model</strong>. Neither Qypulse nor RSP accepts, holds, custodies, or deposits client investment capital. All investor and trader funds remain exclusively in client-owned accounts at their independently chosen, regulated brokerage institutions. Software connects purely via API, MQL5 client terminal execution, and software bridges.
             </p>
 
             <h3 className="font-heading font-bold text-[#F5F5F0] text-lg">
@@ -56,7 +56,7 @@ export default function RiskDisclosurePage({ navigate }) {
               3. Technology & Algorithmic Execution Risks
             </h3>
             <p>
-              Automated trading systems (Expert Advisors) rely on telecommunication networks, internet stability, broker server availability, and VPS uptime. While RSP implements hard daily drawdown caps, auto-halts, and failover notifications, unexpected network outages, broker spreads widening during news events, or extreme market volatility can result in slippage or unintended executions.
+              Automated trading systems (Expert Advisors) rely on telecommunication networks, internet stability, broker server availability, and VPS uptime. While Qypulse &amp; RSP implement hard daily drawdown caps, auto-halts, and failover notifications, unexpected network outages, broker spreads widening during news events, or extreme market volatility can result in slippage or unintended executions.
             </p>
           </div>
         </div>

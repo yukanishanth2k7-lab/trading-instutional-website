@@ -1,21 +1,25 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense, lazy } from 'react';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
-import MarketTicker from './components/MarketTicker';
 import WhatsAppButton from './components/WhatsAppButton';
-
 import HomePage from './pages/HomePage';
-import AlgoTradingPage from './pages/AlgoTradingPage';
-import ITConsultingPage from './pages/ITConsultingPage';
-import DigitalSolutionsPage from './pages/DigitalSolutionsPage';
-import ChallengePage from './pages/ChallengePage';
-import AboutFounderPage from './pages/AboutFounderPage';
-import PortfolioPage from './pages/PortfolioPage';
-import ContactPage from './pages/ContactPage';
-import RiskDisclosurePage from './pages/RiskDisclosurePage';
-import PrivacyPolicyPage from './pages/PrivacyPolicyPage';
-import TermsPage from './pages/TermsPage';
 import TradingLoadingScreen from './components/TradingLoadingScreen';
+
+const AlgoTradingPage = lazy(() => import('./pages/AlgoTradingPage'));
+const ContactPage = lazy(() => import('./pages/ContactPage'));
+const RiskDisclosurePage = lazy(() => import('./pages/RiskDisclosurePage'));
+const PrivacyPolicyPage = lazy(() => import('./pages/PrivacyPolicyPage'));
+const TermsPage = lazy(() => import('./pages/TermsPage'));
+
+function RouteFallback() {
+  return (
+    <div className="min-h-[60vh] flex items-center justify-center bg-[#07090e]">
+      <div className="font-mono text-xs uppercase tracking-widest text-slate-400">
+        Loading Module...
+      </div>
+    </div>
+  );
+}
 
 export default function App() {
   const [currentPath, setCurrentPath] = useState(window.location.pathname || '/');
@@ -24,7 +28,7 @@ export default function App() {
   useEffect(() => {
     const handlePopState = () => {
       setCurrentPath(window.location.pathname || '/');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo(0, 0);
     };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
@@ -33,7 +37,7 @@ export default function App() {
   const navigate = (path) => {
     window.history.pushState({}, '', path);
     setCurrentPath(path);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo(0, 0);
   };
 
   // Render current page based on pathname
@@ -42,21 +46,6 @@ export default function App() {
 
     if (p === '/algorithmic-trading-solutions') {
       return <AlgoTradingPage navigate={navigate} />;
-    }
-    if (p === '/it-consulting-services') {
-      return <ITConsultingPage navigate={navigate} />;
-    }
-    if (p === '/digital-solutions') {
-      return <DigitalSolutionsPage navigate={navigate} />;
-    }
-    if (p === '/48-hour-challenge') {
-      return <ChallengePage navigate={navigate} />;
-    }
-    if (p === '/about-abishek-sj' || p === '/founder') {
-      return <AboutFounderPage navigate={navigate} />;
-    }
-    if (p.startsWith('/portfolio')) {
-      return <PortfolioPage navigate={navigate} />;
     }
     if (p === '/contact') {
       return <ContactPage navigate={navigate} />;
@@ -76,26 +65,20 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#050505] text-[#F5F5F0] flex flex-col selection:bg-[#FF6B00] selection:text-[#050505] relative">
+    <div className="min-h-screen bg-[#07090e] text-[#F5F5F0] flex flex-col selection:bg-[#FF6B00] selection:text-[#050505] relative">
       {/* Trading Graph Loading Screen with Official Logo */}
       {isLoading && <TradingLoadingScreen onFinished={() => setIsLoading(false)} />}
-
-      {/* Background Cyber Grid */}
-      <div className="fixed inset-0 bg-grid pointer-events-none z-0 opacity-40" />
-      {/* Ambient Orange Atmospheric Glow */}
-      <div className="fixed top-0 left-1/2 -translate-x-1/2 w-[900px] h-[500px] bg-[#FF6B00]/5 rounded-full blur-[180px] pointer-events-none z-0" />
 
       {/* Global Navigation */}
       <Navbar currentPath={currentPath} navigate={navigate} />
 
-      {/* Live Market Ticker */}
-      <div className="pt-20">
-        <MarketTicker />
-      </div>
-
       {/* Main Page Content */}
-      <main className="flex-grow relative z-10">
-        {renderPage()}
+      <main className="flex-grow relative z-10 pt-20">
+        <div key={currentPath} className="animate-page-enter">
+          <Suspense fallback={<RouteFallback />}>
+            {renderPage()}
+          </Suspense>
+        </div>
       </main>
 
       {/* Floating WhatsApp Action */}

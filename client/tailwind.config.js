@@ -31,9 +31,10 @@ export default {
         card: '#111111', // Card background
       },
       fontFamily: {
-        heading: ['Outfit', 'Space Grotesk', 'sans-serif'],
+        heading: ['Fraunces', 'Georgia', 'serif'],
+        script: ['Allura', 'cursive'],
         sans: ['Inter', 'system-ui', 'sans-serif'],
-        mono: ['JetBrains Mono', 'Fira Code', 'monospace'],
+        mono: ['Inter', 'system-ui', 'sans-serif'],
       },
       boxShadow: {
         'orange-glow': '0 0 25px -5px rgba(255, 107, 0, 0.45)',

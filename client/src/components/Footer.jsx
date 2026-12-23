@@ -37,22 +37,21 @@ export default function Footer({ navigate }) {
 
   const handleNav = (path) => {
     navigate(path);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo(0, 0);
   };
 
   return (
-    <footer className="relative bg-[#07090e] border-t border-white/[0.08] pt-16 pb-12 overflow-hidden z-20">
-      {/* Subtle orange atmospheric ambient glow */}
-      <div className="absolute top-0 left-1/4 w-96 h-96 bg-[#FF6B00]/5 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-cyan-500/5 rounded-full blur-3xl pointer-events-none" />
-
+    <footer className="relative bg-[#07090e] border-t border-white/[0.08] pt-16 pb-12 z-20 cv-auto">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-12 mb-16">
           {/* Col 1: Brand & Philosophy */}
           <div className="lg:col-span-2 space-y-4">
-            <RSPLogo className="h-12" showWordmark={true} />
+            <RSPLogo className="h-12 sm:h-14" />
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-cyan-400/25 bg-cyan-500/10 shadow-[inset_0_1px_0_rgba(186,230,253,0.2)] font-mono text-[10px] uppercase tracking-wider text-cyan-300">
+              A Daughter Company of Reverie Synaptic Pulse
+            </div>
             <p className="text-slate-400 text-sm leading-relaxed max-w-sm font-light">
-              Systems, Strategy, and Scale for the modern financial and technological landscape. Building institutional-grade algorithmic trading software, cloud infrastructure, and custom high-ticket growth systems.
+              Systems, Strategy, and Scale for the modern financial and technological landscape. Qypulse — the algorithmic trading software daughter company of Reverie Synaptic Pulse (RSP) — builds institutional trading systems, cloud infrastructure, and quantitative automation.
             </p>
             <div className="pt-2 flex flex-col gap-2 font-mono text-xs text-slate-400">
               <div className="flex items-center gap-2">
@@ -60,7 +59,7 @@ export default function Footer({ navigate }) {
                 <span>Headquarters: Erode, Tamil Nadu, India</span>
               </div>
               <div className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 inline-block ml-1 mr-1 animate-pulse" />
+                <span className="w-2 h-2 rounded-full bg-emerald-400 inline-block ml-1 mr-1 live-dot-subtle" />
                 <span>Operating Hours: 24/5 Global Market Operations</span>
               </div>
             </div>
@@ -133,33 +132,6 @@ export default function Footer({ navigate }) {
                   <ArrowUpRight className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity text-[#FF6B00]" />
                 </button>
               </li>
-              <li>
-                <button
-                  onClick={() => handleNav('/it-consulting-services')}
-                  className="text-[#A3A3A3] hover:text-[#FF9D42] transition-colors flex items-center gap-1 group"
-                >
-                  <span>IT Consulting & Cloud</span>
-                  <ArrowUpRight className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity text-[#FF6B00]" />
-                </button>
-              </li>
-              <li>
-                <button
-                  onClick={() => handleNav('/digital-solutions')}
-                  className="text-[#A3A3A3] hover:text-[#FF9D42] transition-colors flex items-center gap-1 group"
-                >
-                  <span>Digital Growth Systems</span>
-                  <ArrowUpRight className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity text-[#FF6B00]" />
-                </button>
-              </li>
-              <li>
-                <button
-                  onClick={() => handleNav('/48-hour-challenge')}
-                  className="text-[#A3A3A3] hover:text-[#FF9D42] transition-colors flex items-center gap-1 group"
-                >
-                  <span>48-Hour Architecture Sprint</span>
-                  <ArrowUpRight className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity text-[#FF6B00]" />
-                </button>
-              </li>
             </ul>
           </div>
 
@@ -169,22 +141,6 @@ export default function Footer({ navigate }) {
               Institutional
             </h4>
             <ul className="space-y-2.5 text-sm">
-              <li>
-                <button
-                  onClick={() => handleNav('/about-abishek-sj')}
-                  className="text-[#A3A3A3] hover:text-[#FF9D42] transition-colors"
-                >
-                  About Founder (Abishek S J)
-                </button>
-              </li>
-              <li>
-                <button
-                  onClick={() => handleNav('/portfolio')}
-                  className="text-[#A3A3A3] hover:text-[#FF9D42] transition-colors"
-                >
-                  Case Studies & Track Record
-                </button>
-              </li>
               <li>
                 <button
                   onClick={() => handleNav('/risk-disclosure')}
@@ -240,17 +196,17 @@ export default function Footer({ navigate }) {
               <div className="text-xs font-mono text-[#A3A3A3]">
                 Intelligence Dispatch
               </div>
-              <div className="flex rounded-xl overflow-hidden border border-[#FF6B00]/30 focus-within:border-[#FF6B00] transition-colors bg-[#111111]">
+              <div className="liquid-tray flex rounded-full overflow-hidden p-1 focus-within:border-[#FF6B00]/50 transition-colors">
                 <input
                   type="email"
                   placeholder="name@company.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="bg-transparent px-3.5 py-2.5 text-xs text-[#F5F5F0] placeholder-stone-600 focus:outline-none w-full font-mono"
+                  className="bg-transparent px-3.5 py-2 text-xs text-[#F5F5F0] placeholder-stone-500 focus:outline-none w-full font-mono"
                 />
                 <button
                   type="submit"
-                  className="bg-gradient-to-r from-[#FF6B00] to-[#FF9D42] px-3.5 py-2.5 text-[#050505] hover:opacity-90 transition-opacity font-bold"
+                  className="btn-orange-glow px-3.5 py-2 rounded-full text-white font-bold"
                   title="Subscribe"
                 >
                   <Send className="w-3.5 h-3.5" />
@@ -269,7 +225,7 @@ export default function Footer({ navigate }) {
         {/* Bottom Bar */}
         <div className="border-t border-white/[0.06] pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#A3A3A3]">
           <div>
-            © {new Date().getFullYear()} Reverie Synaptic Pulse. All rights reserved. Cinematic 3D Architecture.
+            © {new Date().getFullYear()} Qypulse — A Daughter Company of Reverie Synaptic Pulse. All rights reserved.
           </div>
           <div className="flex items-center gap-6 font-mono text-[11px] text-stone-500">
             <span>FIX 4.4 Bridge</span>

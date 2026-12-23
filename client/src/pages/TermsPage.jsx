@@ -4,7 +4,7 @@ import { FileText, ArrowLeft } from 'lucide-react';
 export default function TermsPage({ navigate }) {
   const handleNav = (path) => {
     navigate(path);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo(0, 0);
   };
 
   return (
@@ -35,14 +35,14 @@ export default function TermsPage({ navigate }) {
 
           <div className="space-y-6 text-sm text-[#A3A3A3] leading-relaxed font-sans border-t border-white/10 pt-6 font-light">
             <p>
-              By accessing Reverie Synaptic Pulse (&quot;RSP&quot;) or engaging our algorithmic engineering and software consulting services, you agree to comply with and be bound by the following terms.
+              By accessing Qypulse (a daughter company of Reverie Synaptic Pulse, &quot;RSP&quot;) or engaging our algorithmic trading software and engineering services, you agree to comply with and be bound by the following terms.
             </p>
 
             <h3 className="font-heading font-bold text-[#F5F5F0] text-lg">
               1. Software Provisioning & Intellectual Property
             </h3>
             <p>
-              RSP retains proprietary rights over custom core algorithms, proprietary indicators, and execution frameworks unless explicitly designated as work-for-hire under an executed Master Services Agreement (MSA).
+              Qypulse and Reverie Synaptic Pulse retain proprietary rights over custom core algorithms, proprietary indicators, and execution frameworks unless explicitly designated as work-for-hire under an executed Master Services Agreement (MSA).
             </p>
 
             <h3 className="font-heading font-bold text-[#F5F5F0] text-lg">

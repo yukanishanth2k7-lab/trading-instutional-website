@@ -24,8 +24,8 @@ export default function ContactPage() {
     email: '',
     phone: '',
     company: '',
-    service: 'Algorithmic Trading EA & Systems',
-    budget: '₹50k - ₹2L',
+    service: '',
+    budget: '',
     message: ''
   });
   const [customBudget, setCustomBudget] = useState('');
@@ -55,8 +55,8 @@ export default function ContactPage() {
           email: '',
           phone: '',
           company: '',
-          service: 'Algorithmic Trading EA & Systems',
-          budget: '₹50k - ₹2L',
+          service: '',
+          budget: '',
           message: ''
         });
         setCustomBudget('');
@@ -69,7 +69,7 @@ export default function ContactPage() {
     } catch (err) {
       setResponse({
         type: 'error',
-        message: 'Could not connect to RSP infrastructure node. Try direct WhatsApp or Email.'
+        message: 'Could not connect to Qypulse infrastructure node. Try direct WhatsApp or Email.'
       });
     } finally {
       setIsSubmitting(false);
@@ -77,10 +77,7 @@ export default function ContactPage() {
   };
 
   return (
-    <div className="relative pt-24 pb-24 bg-[#050505] text-[#F5F5F0]">
-      {/* Orange Glow */}
-      <div className="absolute top-10 left-1/3 w-[600px] h-[400px] bg-[#FF6B00]/15 rounded-full blur-[140px] pointer-events-none" />
-
+    <div className="relative pt-24 pb-24 bg-[#07090e] text-[#F5F5F0]">
       {/* Hero */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-16 relative z-10">
         <div className="text-center max-w-3xl mx-auto mb-16">
@@ -91,26 +88,48 @@ export default function ContactPage() {
             Get in <span className="text-gradient-orange">Touch</span>
           </h1>
           <p className="mt-6 text-lg text-[#A3A3A3] leading-relaxed font-light">
-            Tell us what you’re building (or fixing). Reverie Synaptic Pulse responds within 4 business hours.
+            Tell us what you’re building (or fixing). Qypulse (a daughter company of Reverie Synaptic Pulse) responds within 4 business hours.
           </p>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-          {/* Left Column: Handshake Terminal & Contact Info */}
+          {/* Left Column: Institutional Desk Profile & Contact Info */}
           <div className="lg:col-span-5 space-y-6">
-            {/* Terminal Card */}
-            <div className="glass-card p-6 border border-[#FF6B00]/30 font-mono text-xs text-[#F5F5F0]">
-              <div className="flex items-center gap-2 mb-4 pb-3 border-b border-white/10 text-stone-500">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#FF6B00] inline-block" />
-                <span className="w-2.5 h-2.5 rounded-full bg-[#FF9D42] inline-block" />
-                <span className="w-2.5 h-2.5 rounded-full bg-[#FFD166] inline-block" />
-                <span className="text-[11px] text-[#A3A3A3] ml-2">rsp-terminal@gateway</span>
+            {/* Quantitative Desk Brief */}
+            <div className="liquid-panel p-6 rounded-2xl border border-[#FF6B00]/30 space-y-4">
+              <div className="flex items-center justify-between pb-3 border-b border-white/[0.08]">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-xl bg-[#FF6B00]/15 border border-[#FF6B00]/35 flex items-center justify-center text-[#FF9D42]">
+                    <ShieldCheck className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <div className="font-heading text-sm font-bold text-[#F5F5F0]">
+                      Qypulse Quant Desk
+                    </div>
+                    <div className="text-[10px] font-mono uppercase tracking-wider text-slate-400">
+                      Institutional Strategy Intake
+                    </div>
+                  </div>
+                </div>
+                <span className="inline-flex items-center gap-1.5 text-[10px] font-mono font-bold px-2.5 py-1 rounded-full bg-emerald-500/12 text-emerald-400 border border-emerald-400/30">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 live-dot-subtle" />
+                  DESK ONLINE
+                </span>
               </div>
-              <div className="space-y-1.5 text-[#FF9D42]">
-                <div>// INITIATE HANDSHAKE PROTOCOL</div>
-                <div>// AWAITING INCOMING TRANSMISSION</div>
-                <div className="text-[#FFD166]">// ENCRYPTION: TLS 1.3 AES-256 ENABLED</div>
-                <div className="text-[#A3A3A3] pt-2">// STATUS: READY_FOR_DISCOVERY</div>
+
+              <div className="space-y-2.5 font-mono text-xs">
+                <div className="flex items-center justify-between py-1.5 border-b border-white/[0.05]">
+                  <span className="text-slate-400">Custody Model</span>
+                  <span className="text-[#FF9D42] font-semibold">100% Non-Custodial</span>
+                </div>
+                <div className="flex items-center justify-between py-1.5 border-b border-white/[0.05]">
+                  <span className="text-slate-400">Execution Bridges</span>
+                  <span className="text-[#F5F5F0]">MT4 / MT5 · FIX 4.4</span>
+                </div>
+                <div className="flex items-center justify-between py-1.5">
+                  <span className="text-slate-400">Security &amp; Confidentiality</span>
+                  <span className="text-[#FFD166]">TLS 1.3 · Mutual NDA</span>
+                </div>
               </div>
             </div>
 
@@ -120,7 +139,7 @@ export default function ContactPage() {
                 Ready to Scale?
               </h3>
               <p className="text-[#A3A3A3] text-xs leading-relaxed font-light">
-                Whether you need algorithmic trading systems, robust tech infrastructure, or a dominant digital presence, Reverie Synaptic Pulse (RSP) is your strategic partner.
+                Whether you need algorithmic trading software, robust tech infrastructure, or a dominant digital presence, Qypulse — the daughter company of Reverie Synaptic Pulse (RSP) — is your strategic partner.
               </p>
 
               <div className="space-y-4 text-xs font-mono text-[#F5F5F0] pt-2">
@@ -259,7 +278,6 @@ export default function ContactPage() {
                     <input
                       type="text"
                       required
-                      placeholder="e.g. Johnathan Vance"
                       value={formData.name}
                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                       className="w-full bg-[#050505] border border-white/10 rounded-lg px-4 py-3 text-sm text-[#F5F5F0] focus:outline-none focus:border-[#FF6B00]"
@@ -273,7 +291,6 @@ export default function ContactPage() {
                     <input
                       type="email"
                       required
-                      placeholder="john@company.com"
                       value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                       className="w-full bg-[#050505] border border-white/10 rounded-lg px-4 py-3 text-sm text-[#F5F5F0] focus:outline-none focus:border-[#FF6B00]"
@@ -288,7 +305,6 @@ export default function ContactPage() {
                     </label>
                     <input
                       type="tel"
-                      placeholder="+91 93637 05613"
                       value={formData.phone}
                       onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                       className="w-full bg-[#050505] border border-white/10 rounded-lg px-4 py-3 text-sm text-[#F5F5F0] focus:outline-none focus:border-[#FF6B00]"
@@ -301,7 +317,6 @@ export default function ContactPage() {
                     </label>
                     <input
                       type="text"
-                      placeholder="Your Company Name"
                       value={formData.company}
                       onChange={(e) => setFormData({ ...formData, company: e.target.value })}
                       className="w-full bg-[#050505] border border-white/10 rounded-lg px-4 py-3 text-sm text-[#F5F5F0] focus:outline-none focus:border-[#FF6B00]"
@@ -319,10 +334,8 @@ export default function ContactPage() {
                       onChange={(e) => setFormData({ ...formData, service: e.target.value })}
                       className="w-full bg-[#050505] border border-white/10 rounded-lg px-4 py-3 text-sm text-[#F5F5F0] focus:outline-none focus:border-[#FF6B00] font-mono text-xs"
                     >
+                      <option value=""></option>
                       <option value="Algorithmic Trading EA & Systems">Algorithmic Trading (MT5 EA)</option>
-                      <option value="IT Consulting & Custom Software">Custom Software / Web Platform</option>
-                      <option value="48-Hour Business Challenge">48-Hour Business Intervention</option>
-                      <option value="Digital Marketing & Lead Generation">Digital Solutions & Funnels</option>
                       <option value="General Strategic Consultation">General Strategic Consultation</option>
                     </select>
                   </div>
@@ -343,6 +356,7 @@ export default function ContactPage() {
                       onChange={(e) => setFormData({ ...formData, budget: e.target.value })}
                       className="w-full bg-[#050505] border border-white/10 rounded-lg px-4 py-3 text-sm text-[#F5F5F0] focus:outline-none focus:border-[#FF6B00] font-mono text-xs"
                     >
+                      <option value=""></option>
                       <option value="₹50k - ₹2L">₹50,000 - ₹2 Lakhs ($600 - $2,500)</option>
                       <option value="₹2L - ₹6L">₹2 Lakhs - ₹6 Lakhs ($2,500 - $7,500)</option>
                       <option value="₹6L - ₹20L">₹6 Lakhs - ₹20 Lakhs ($7,500 - $25,000)</option>
@@ -355,10 +369,9 @@ export default function ContactPage() {
                         <input
                           type="text"
                           required
-                          placeholder="Enter custom budget (e.g. ₹15 Lakhs or $12,500)"
                           value={customBudget}
                           onChange={(e) => setCustomBudget(e.target.value)}
-                          className="w-full bg-[#050505] border border-[#FF6B00]/50 rounded-lg px-4 py-2.5 text-sm text-[#F5F5F0] focus:outline-none focus:border-[#FF6B00] font-mono text-xs placeholder:text-slate-600"
+                          className="w-full bg-[#050505] border border-[#FF6B00]/50 rounded-lg px-4 py-2.5 text-sm text-[#F5F5F0] focus:outline-none focus:border-[#FF6B00] font-mono text-xs"
                         />
                       </div>
                     )}
@@ -372,7 +385,6 @@ export default function ContactPage() {
                   <textarea
                     required
                     rows={4}
-                    placeholder="Tell us about the systems you need automated, your current trading strategy, or existing technical bottlenecks..."
                     value={formData.message}
                     onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                     className="w-full bg-[#050505] border border-white/10 rounded-lg px-4 py-3 text-sm text-[#F5F5F0] focus:outline-none focus:border-[#FF6B00]"

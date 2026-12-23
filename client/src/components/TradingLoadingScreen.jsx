@@ -2,30 +2,22 @@ import React, { useState, useEffect } from 'react';
 import RSPLogo from './RSPLogo';
 
 export default function TradingLoadingScreen({ onFinished }) {
-  const [progress, setProgress] = useState(0);
+  const [progress, setProgress] = useState(18);
   const [isExiting, setIsExiting] = useState(false);
 
   useEffect(() => {
-    const startTime = Date.now();
-    const duration = 1050; // Smooth, calm, restrained (subtle and quick)
+    // Low-overhead stepped progress (~480ms total instead of 50fps React polling)
+    const steps = [
+      setTimeout(() => setProgress(54), 110),
+      setTimeout(() => setProgress(86), 240),
+      setTimeout(() => setProgress(100), 370),
+      setTimeout(() => setIsExiting(true), 480),
+      setTimeout(() => {
+        if (onFinished) onFinished();
+      }, 780)
+    ];
 
-    const interval = setInterval(() => {
-      const elapsed = Date.now() - startTime;
-      const pct = Math.min(100, Math.round((elapsed / duration) * 100));
-      setProgress(pct);
-
-      if (pct >= 100) {
-        clearInterval(interval);
-        setTimeout(() => {
-          setIsExiting(true);
-          setTimeout(() => {
-            if (onFinished) onFinished();
-          }, 450);
-        }, 200);
-      }
-    }, 20);
-
-    return () => clearInterval(interval);
+    return () => steps.forEach(clearTimeout);
   }, [onFinished]);
 
   // Clean, professional upward trajectory
@@ -47,7 +39,7 @@ export default function TradingLoadingScreen({ onFinished }) {
 
   return (
     <div
-      className={`fixed inset-0 z-[9999] bg-[#050505] flex flex-col items-center justify-center select-none transition-opacity duration-500 ${
+      className={`fixed inset-0 z-[9999] bg-[#050505] flex flex-col items-center justify-center select-none transition-opacity duration-300 ${
         isExiting ? 'opacity-0 pointer-events-none' : 'opacity-100'
       }`}
     >
@@ -57,8 +49,8 @@ export default function TradingLoadingScreen({ onFinished }) {
           <RSPLogo className="h-16 sm:h-20" />
         </div>
 
-        {/* Professional Minimalist Trading Graph Loading Bar */}
-        <div className="w-full bg-[#0d0f14] border border-white/10 rounded-2xl p-4 shadow-xl">
+        {/* Minimalist Liquid Glass Loading Card */}
+        <div className="w-full liquid-panel rounded-2xl p-4">
           {/* Header */}
           <div className="flex items-center justify-between text-xs font-mono text-[#A3A3A3] pb-2 border-b border-white/5">
             <span className="text-[11px] tracking-wider uppercase">Loading Systems</span>
@@ -82,7 +74,7 @@ export default function TradingLoadingScreen({ onFinished }) {
               </defs>
 
               <clipPath id="chartClip">
-                <rect x="0" y="0" width={currentX} height="80" />
+                <rect x="0" y="0" width={currentX} height="80" style={{ transition: 'width 130ms ease-out' }} />
               </clipPath>
 
               {/* Area */}
@@ -105,11 +97,11 @@ export default function TradingLoadingScreen({ onFinished }) {
             </svg>
           </div>
 
-          {/* Clean Thin Progress Bar */}
+          {/* Clean Thin Progress Bar (GPU-composited scaleX) */}
           <div className="w-full h-1 bg-white/5 rounded-full overflow-hidden mt-1">
             <div
-              className="h-full bg-[#10B981] rounded-full transition-all duration-75 ease-out"
-              style={{ width: `${progress}%` }}
+              className="h-full w-full bg-[#10B981] rounded-full origin-left transition-transform duration-150 ease-out"
+              style={{ transform: `scaleX(${progress / 100})` }}
             />
           </div>
         </div>

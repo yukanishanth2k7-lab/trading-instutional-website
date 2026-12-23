@@ -39,7 +39,7 @@ export default function PortfolioPage({ navigate }) {
 
   const handleNav = (path) => {
     navigate(path);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo(0, 0);
   };
 
   // Case Studies from live site https://www.reveriesynapticpulse.com/portfolio
@@ -301,15 +301,11 @@ export default function PortfolioPage({ navigate }) {
   });
 
   return (
-    <div className="relative pt-24 pb-24 bg-[#050505] text-[#F5F5F0]">
-      {/* Background Accent Glows */}
-      <div className="absolute top-10 left-1/4 w-[650px] h-[450px] bg-[#FF6B00]/10 rounded-full blur-[160px] pointer-events-none" />
-      <div className="absolute top-1/2 right-10 w-[500px] h-[500px] bg-cyan-500/5 rounded-full blur-[150px] pointer-events-none" />
-
+    <div className="relative pt-24 pb-24 bg-[#07090e] text-[#F5F5F0]">
       {/* Hero Header */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-14 relative z-10 text-center">
-        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-[#FF6B00]/30 bg-[#FF6B00]/10 mb-5">
-          <span className="h-2 w-2 rounded-full bg-[#FF6B00] animate-ping" />
+        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-white/10 bg-[#0d111a] mb-5">
+          <span className="h-1.5 w-1.5 rounded-full bg-[#FF6B00]" />
           <span className="text-xs font-mono uppercase tracking-widest text-[#FF9D42] font-semibold">
             Case Studies &amp; Projects
           </span>
@@ -320,24 +316,24 @@ export default function PortfolioPage({ navigate }) {
         </h1>
 
         <p className="mt-5 text-base sm:text-lg text-slate-300 max-w-3xl mx-auto leading-relaxed font-light">
-          Explore RSP&apos;s portfolio of successful projects, from automated trading systems to full-stack web applications and AI-powered solutions.
+          Explore Qypulse &amp; Reverie Synaptic Pulse&apos;s portfolio of successful projects, from algorithmic trading software to full-stack web applications and AI-powered solutions.
         </p>
 
         {/* Live Portfolio Telemetry Banner */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-4xl mx-auto mt-10">
-          <div className="p-4 rounded-xl border border-white/10 bg-[#0d111a]/80 backdrop-blur-xl text-center">
+          <div className="glass-card p-4 rounded-2xl text-center">
             <div className="text-2xl sm:text-3xl font-black font-heading text-cyan-400">89%</div>
             <div className="text-[11px] font-mono uppercase tracking-wider text-slate-400 mt-1">SMC Win Rate</div>
           </div>
-          <div className="p-4 rounded-xl border border-white/10 bg-[#0d111a]/80 backdrop-blur-xl text-center">
+          <div className="glass-card p-4 rounded-2xl text-center">
             <div className="text-2xl sm:text-3xl font-black font-heading text-[#FF9D42]">3x</div>
             <div className="text-[11px] font-mono uppercase tracking-wider text-slate-400 mt-1">Review Speed</div>
           </div>
-          <div className="p-4 rounded-xl border border-white/10 bg-[#0d111a]/80 backdrop-blur-xl text-center">
+          <div className="glass-card p-4 rounded-2xl text-center">
             <div className="text-2xl sm:text-3xl font-black font-heading text-emerald-400">60%</div>
             <div className="text-[11px] font-mono uppercase tracking-wider text-slate-400 mt-1">Support Reduction</div>
           </div>
-          <div className="p-4 rounded-xl border border-white/10 bg-[#0d111a]/80 backdrop-blur-xl text-center">
+          <div className="glass-card p-4 rounded-2xl text-center">
             <div className="text-2xl sm:text-3xl font-black font-heading text-amber-400">100%</div>
             <div className="text-[11px] font-mono uppercase tracking-wider text-slate-400 mt-1">Gold Precision</div>
           </div>
@@ -464,7 +460,7 @@ export default function PortfolioPage({ navigate }) {
             Who We Serve
           </h2>
           <p className="text-slate-400 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
-            RSP partners with small and medium businesses, service-industry operators, and manufacturing companies who need reliable software and business automation — not enterprise bloat. We&apos;ve delivered custom solutions for clients across calibration services, industrial manufacturing, trading education, and more.
+            Qypulse and parent company Reverie Synaptic Pulse partner with traders, small and medium businesses, service-industry operators, and manufacturing companies who need reliable software and automation — not enterprise bloat. We&apos;ve delivered custom solutions across calibration services, industrial manufacturing, trading education, and more.
           </p>
         </div>
 
@@ -655,28 +651,27 @@ export default function PortfolioPage({ navigate }) {
 
       {/* Built in Tamil Nadu, Delivered Across India (From Live Site) */}
       <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16 relative z-10 text-center">
-        <div className="glass-card p-8 sm:p-12 rounded-3xl border border-[#FF6B00]/30 bg-[#0d111a]/90 backdrop-blur-2xl">
-          <MapPin className="w-10 h-10 text-[#FF6B00] mx-auto mb-4 animate-bounce" />
+        <div className="glass-card p-8 sm:p-12 rounded-3xl border border-white/10 bg-[#0d111a]">
+          <MapPin className="w-8 h-8 text-[#FF6B00] mx-auto mb-4" />
           <h3 className="font-heading text-2xl sm:text-3xl font-bold text-white mb-4">
             Built in Tamil Nadu, Delivered Across India
           </h3>
           <p className="text-slate-300 text-xs sm:text-sm leading-relaxed max-w-2xl mx-auto font-light">
-            Reverie Synaptic Pulse is headquartered in Dharmapuri, Tamil Nadu, with delivery capabilities spanning Coimbatore, Chennai, Bangalore, and clients nationwide. As a Tamil Nadu–based software company, RSP combines local market understanding with global engineering standards. We work with SMBs who value direct communication, fast turnaround, and software that solves real operational problems — not inflated consulting engagements. Whether you need AI automation for a manufacturing workflow or a custom web application for your service business, RSP delivers from India, for India.
+            Qypulse is the algorithmic trading software daughter company of Reverie Synaptic Pulse (headquartered in Dharmapuri, Tamil Nadu), with delivery capabilities spanning Coimbatore, Chennai, Bangalore, and clients nationwide. Together we combine local market understanding with global engineering standards — delivering production-ready trading software, AI automation, and custom platforms from India, for India.
           </p>
         </div>
       </section>
 
       {/* Master Closing CTA (From Live Site) */}
       <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 relative z-10 text-center">
-        <div className="p-8 sm:p-12 rounded-3xl border border-white/10 bg-gradient-to-b from-[#0d111a] to-[#07090e] shadow-2xl relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-72 h-72 bg-[#FF6B00]/10 rounded-full blur-[100px] pointer-events-none" />
+        <div className="p-8 sm:p-12 rounded-3xl border border-white/10 bg-[#0d111a] relative overflow-hidden">
           
           <h2 className="font-heading text-3xl sm:text-5xl font-bold text-white leading-tight mb-4">
             Built for <span className="text-gradient-orange">long-term partnerships</span>,<br />
             not short-term hype.
           </h2>
           <p className="text-slate-300 text-sm sm:text-base max-w-2xl mx-auto mb-8 leading-relaxed font-light">
-            Reverie Synaptic Pulse (RSP) is capable of building, managing, and scaling trading systems, technology platforms, and digital brands through disciplined, data-backed execution.
+            Qypulse, backed by parent company Reverie Synaptic Pulse (RSP), is capable of building, managing, and scaling trading systems, technology platforms, and digital brands through disciplined, data-backed execution.
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
@@ -687,19 +682,13 @@ export default function PortfolioPage({ navigate }) {
               <span>Initiate Architecture Discussion</span>
               <ArrowRight className="w-4 h-4 text-white" />
             </button>
-            <button
-              onClick={() => handleNav('/48-hour-challenge')}
-              className="w-full sm:w-auto px-7 py-4 rounded-xl glass-card text-white hover:text-[#FF6B00] font-mono text-xs uppercase tracking-wider border border-white/10 hover:border-[#FF6B00]/40 transition-all cursor-pointer"
-            >
-              Apply for 48-Hour Sprint
-            </button>
           </div>
         </div>
       </section>
 
       {/* Deep Dive Case Study Modal */}
       {selectedProject && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 bg-black/80 backdrop-blur-md animate-fade-in">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 bg-black/85 animate-fade-in">
           <div className="glass-card bg-[#0d111a] border border-[#FF6B00]/40 rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 relative shadow-2xl shadow-[#FF6B00]/20">
             {/* Close Button */}
             <button
