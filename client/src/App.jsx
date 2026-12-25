@@ -9,7 +9,9 @@ const AlgoTradingPage = lazy(() => import('./pages/AlgoTradingPage'));
 const ContactPage = lazy(() => import('./pages/ContactPage'));
 const RiskDisclosurePage = lazy(() => import('./pages/RiskDisclosurePage'));
 const PrivacyPolicyPage = lazy(() => import('./pages/PrivacyPolicyPage'));
+const CookiePolicyPage = lazy(() => import('./pages/CookiePolicyPage'));
 const TermsPage = lazy(() => import('./pages/TermsPage'));
+const TradingDisclaimerPage = lazy(() => import('./pages/TradingDisclaimerPage'));
 
 function RouteFallback() {
   return (
@@ -42,7 +44,7 @@ export default function App() {
 
   // Render current page based on pathname
   const renderPage = () => {
-    const p = currentPath.toLowerCase();
+    const p = currentPath.toLowerCase().replace(/\/+$/, '') || '/';
 
     if (p === '/algorithmic-trading-solutions') {
       return <AlgoTradingPage navigate={navigate} />;
@@ -56,8 +58,14 @@ export default function App() {
     if (p === '/privacy-policy') {
       return <PrivacyPolicyPage navigate={navigate} />;
     }
-    if (p === '/terms-of-service') {
+    if (p === '/cookie-policy') {
+      return <CookiePolicyPage navigate={navigate} />;
+    }
+    if (p === '/terms-and-conditions' || p === '/terms-of-service') {
       return <TermsPage navigate={navigate} />;
+    }
+    if (p === '/trading-disclaimer') {
+      return <TradingDisclaimerPage navigate={navigate} />;
     }
 
     // Default Home
@@ -65,7 +73,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#07090e] text-[#F5F5F0] flex flex-col selection:bg-[#FF6B00] selection:text-[#050505] relative">
+    <div className="min-h-screen bg-[#07090e] text-[#F5F5F0] flex flex-col selection:bg-[#93404A] selection:text-white relative">
       {/* Trading Graph Loading Screen with Official Logo */}
       {isLoading && <TradingLoadingScreen onFinished={() => setIsLoading(false)} />}
 

@@ -200,11 +200,11 @@ const UtcClock = memo(function UtcClock() {
   return <span className="text-[11px] font-mono text-slate-400 tabular-nums">{clock} (UTC)</span>;
 });
 
-function renderDrawingPrimitive(ctx, item, toX, priceToY, stepMs, padLeft, plotW, padTop, plotH, isLight = false) {
-  const accent = isLight ? '#ea580c' : '#fff0dc';
-  const accentFill = isLight ? 'rgba(234, 88, 12, 0.14)' : 'rgba(255, 240, 220, 0.12)';
-  const accentStroke = isLight ? 'rgba(234, 88, 12, 0.85)' : 'rgba(255, 240, 220, 0.78)';
-  const accentText = isLight ? '#ffffff' : '#000000';
+function renderDrawingPrimitive(ctx, item, toX, priceToY, stepMs, padLeft, plotW, padTop, plotH, isNavy = true) {
+  const accent = isNavy ? '#D48E96' : '#fff0dc';
+  const accentFill = isNavy ? 'rgba(212, 142, 150, 0.18)' : 'rgba(255, 240, 220, 0.12)';
+  const accentStroke = isNavy ? 'rgba(212, 142, 150, 0.88)' : 'rgba(255, 240, 220, 0.78)';
+  const accentText = isNavy ? '#081022' : '#000000';
   ctx.save();
   ctx.beginPath();
   ctx.rect(padLeft, padTop, plotW, plotH);
@@ -244,7 +244,7 @@ function renderDrawingPrimitive(ctx, item, toX, priceToY, stepMs, padLeft, plotW
       [x1, y1],
       [x2, y2],
     ].forEach(([px, py]) => {
-      ctx.fillStyle = isLight ? '#ffffff' : '#000000';
+      ctx.fillStyle = isNavy ? '#101B35' : '#000000';
       ctx.strokeStyle = accent;
       ctx.lineWidth = 1.5;
       ctx.beginPath();
@@ -441,9 +441,9 @@ export default function LiveTradingGraph() {
     ctx.save();
     ctx.scale(dpr, dpr);
 
-    // Locked to pure black (#000000) in main theme per user instruction — do not change
-    const light = s.isLight;
-    ctx.fillStyle = light ? '#ffffff' : '#000000';
+    // Institutional Navy Blue (#101B35) chart canvas in primary theme
+    const navy = s.isLight;
+    ctx.fillStyle = navy ? '#101B35' : '#000000';
     ctx.fillRect(0, 0, width, height);
 
     const barsAll = barsRef.current;
@@ -541,14 +541,14 @@ export default function LiveTradingGraph() {
       const priceVal = fromScale(viewMax - (viewMax - viewMin) * ratio);
 
       if (s.showGrid) {
-        ctx.strokeStyle = light ? 'rgba(15, 23, 42, 0.065)' : 'rgba(255, 240, 220, 0.075)';
+        ctx.strokeStyle = navy ? 'rgba(226, 232, 240, 0.08)' : 'rgba(255, 240, 220, 0.075)';
         ctx.beginPath();
         ctx.moveTo(padLeft, y);
         ctx.lineTo(padLeft + plotW, y);
         ctx.stroke();
       }
 
-      ctx.fillStyle = light ? '#475569' : 'rgba(255, 240, 220, 0.78)';
+      ctx.fillStyle = navy ? '#cbd5e1' : 'rgba(255, 240, 220, 0.78)';
       ctx.fillText(priceVal.toFixed(2), padLeft + plotW + 8, y + 4);
     }
 
@@ -559,20 +559,20 @@ export default function LiveTradingGraph() {
     for (let i = 0; i < visibleBars.length; i += vEvery) {
       const x = Math.round(barCenterX(i)) + 0.5;
       if (s.showGrid) {
-        ctx.strokeStyle = light ? 'rgba(15, 23, 42, 0.05)' : 'rgba(255, 240, 220, 0.055)';
+        ctx.strokeStyle = navy ? 'rgba(226, 232, 240, 0.055)' : 'rgba(255, 240, 220, 0.055)';
         ctx.beginPath();
         ctx.moveTo(x, padTop);
         ctx.lineTo(x, padTop + plotH);
         ctx.stroke();
       }
       if (x > padLeft + 26 && x < padLeft + plotW - 26) {
-        ctx.fillStyle = light ? '#475569' : 'rgba(255, 240, 220, 0.78)';
+        ctx.fillStyle = navy ? '#cbd5e1' : 'rgba(255, 240, 220, 0.78)';
         ctx.fillText(formatUtcTime(visibleBars[i].time, s.timeframe), x, padTop + plotH + 19);
       }
     }
 
     // Axis hairlines
-    ctx.strokeStyle = light ? 'rgba(15, 23, 42, 0.14)' : 'rgba(255, 240, 220, 0.20)';
+    ctx.strokeStyle = navy ? 'rgba(226, 232, 240, 0.22)' : 'rgba(255, 240, 220, 0.20)';
     ctx.beginPath();
     ctx.moveTo(padLeft + plotW + 0.5, padTop);
     ctx.lineTo(padLeft + plotW + 0.5, padTop + plotH);
@@ -590,8 +590,8 @@ export default function LiveTradingGraph() {
         const x = barCenterX(i) - volW / 2;
         ctx.fillStyle =
           b.close >= b.open
-            ? (light ? 'rgba(5, 150, 105, 0.22)' : 'rgba(16, 185, 129, 0.17)')
-            : (light ? 'rgba(225, 29, 72, 0.20)' : 'rgba(244, 63, 94, 0.17)');
+            ? (navy ? 'rgba(16, 185, 129, 0.22)' : 'rgba(16, 185, 129, 0.17)')
+            : (navy ? 'rgba(244, 63, 94, 0.22)' : 'rgba(244, 63, 94, 0.17)');
         ctx.fillRect(x, padTop + plotH - vh, volW, vh);
       }
     }
@@ -662,9 +662,9 @@ export default function LiveTradingGraph() {
         const closeY = priceToY(b.close);
         const highY = priceToY(b.high);
         const lowY = priceToY(b.low);
-        const col = isBull ? (light ? '#059669' : '#10b981') : (light ? '#e11d48' : '#f43f5e');
+        const col = isBull ? (navy ? '#10b981' : '#10b981') : (navy ? '#f43f5e' : '#f43f5e');
 
-        ctx.strokeStyle = isBull ? (light ? '#047857' : '#34d399') : (light ? '#be123c' : '#fb7185');
+        ctx.strokeStyle = isBull ? (navy ? '#34d399' : '#34d399') : (navy ? '#fb7185' : '#fb7185');
         ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.moveTo(x, highY);
@@ -674,7 +674,7 @@ export default function LiveTradingGraph() {
         const bodyTop = Math.min(openY, closeY);
         const bodyH = Math.max(1.5, Math.abs(closeY - openY));
         if (s.chartStyle === 'hollow' && isBull) {
-          ctx.fillStyle = light ? '#ffffff' : '#000000';
+          ctx.fillStyle = navy ? '#101B35' : '#000000';
           ctx.fillRect(x - candleW / 2, bodyTop, candleW, bodyH);
           ctx.strokeStyle = col;
           ctx.strokeRect(x - candleW / 2, bodyTop, candleW, bodyH);
@@ -694,8 +694,8 @@ export default function LiveTradingGraph() {
       }
       ctx.strokeStyle =
         s.chartStyle === 'area'
-          ? (light ? '#ea580c' : '#fff0dc')
-          : (light ? '#0284c7' : '#fff0dc');
+          ? (navy ? '#D48E96' : '#fff0dc')
+          : (navy ? '#38bdf8' : '#fff0dc');
       ctx.lineWidth = 2;
       ctx.stroke();
 
@@ -704,9 +704,9 @@ export default function LiveTradingGraph() {
         ctx.lineTo(barCenterX(0), padTop + plotH);
         ctx.closePath();
         const grad = ctx.createLinearGradient(0, padTop, 0, padTop + plotH);
-        if (light) {
-          grad.addColorStop(0, 'rgba(234, 88, 12, 0.22)');
-          grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        if (navy) {
+          grad.addColorStop(0, 'rgba(212, 142, 150, 0.28)');
+          grad.addColorStop(1, 'rgba(16, 27, 53, 0)');
         } else {
           grad.addColorStop(0, 'rgba(255, 240, 220, 0.24)');
           grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
@@ -727,7 +727,7 @@ export default function LiveTradingGraph() {
         if (i === 0) ctx.moveTo(x, y);
         else ctx.lineTo(x, y);
       }
-      ctx.strokeStyle = light ? '#0284c7' : '#38bdf8';
+      ctx.strokeStyle = navy ? '#38bdf8' : '#38bdf8';
       ctx.lineWidth = 1.5;
       ctx.stroke();
       ctx.restore();
@@ -743,7 +743,7 @@ export default function LiveTradingGraph() {
         if (i === 0) ctx.moveTo(x, y);
         else ctx.lineTo(x, y);
       }
-      ctx.strokeStyle = light ? '#d97706' : '#e5d4bc';
+      ctx.strokeStyle = navy ? '#fbbf24' : '#e5d4bc';
       ctx.lineWidth = 1.5;
       ctx.stroke();
       ctx.restore();
@@ -765,7 +765,7 @@ export default function LiveTradingGraph() {
           plotW,
           padTop,
           plotH,
-          light
+          navy
         );
       }
     }
@@ -774,7 +774,7 @@ export default function LiveTradingGraph() {
     const liveLast = barsAll[barsAll.length - 1];
     const lastY = priceToY(liveLast.close);
     const isLastBull = liveLast.close >= liveLast.open;
-    const pillColor = isLastBull ? (light ? '#059669' : '#10b981') : (light ? '#e11d48' : '#f43f5e');
+    const pillColor = isLastBull ? (navy ? '#059669' : '#10b981') : (navy ? '#e11d48' : '#f43f5e');
     const pillX = padLeft + plotW + 4;
     const pillW = padRight - 8;
     const pillH = 20;
@@ -794,7 +794,7 @@ export default function LiveTradingGraph() {
       const pillY = Math.min(padTop + plotH - pillH, Math.max(padTop, lastY - pillH / 2));
       ctx.fillStyle = pillColor;
       ctx.fillRect(pillX, pillY, pillW, pillH);
-      ctx.fillStyle = light ? '#ffffff' : '#030409';
+      ctx.fillStyle = navy ? '#ffffff' : '#030409';
       ctx.font = '600 11px "Inter", system-ui, sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText(liveLast.close.toFixed(2), pillX + pillW / 2, pillY + 14);
@@ -815,7 +815,7 @@ export default function LiveTradingGraph() {
       const snapY = Math.round(hover.y) + 0.5;
 
       ctx.save();
-      ctx.strokeStyle = light ? 'rgba(15, 23, 42, 0.30)' : 'rgba(255, 255, 255, 0.28)';
+      ctx.strokeStyle = navy ? 'rgba(226, 232, 240, 0.34)' : 'rgba(255, 255, 255, 0.28)';
       ctx.setLineDash([3, 3]);
       ctx.beginPath();
       ctx.moveTo(snapX, padTop);
@@ -826,17 +826,17 @@ export default function LiveTradingGraph() {
       ctx.setLineDash([]);
 
       const hPrice = yToPrice(hover.y);
-      ctx.fillStyle = light ? '#0f172a' : '#fff0dc';
+      ctx.fillStyle = navy ? '#e2e8f0' : '#fff0dc';
       ctx.fillRect(pillX, snapY - 10, pillW, 20);
-      ctx.fillStyle = light ? '#f8fafc' : '#000000';
+      ctx.fillStyle = navy ? '#101B35' : '#000000';
       ctx.font = '600 11px "Inter", system-ui, sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText(hPrice.toFixed(2), pillX + pillW / 2, snapY + 4);
 
       const timeLabel = formatUtcTime(visibleBars[idx].time, s.timeframe);
-      ctx.fillStyle = light ? '#0f172a' : '#fff0dc';
+      ctx.fillStyle = navy ? '#e2e8f0' : '#fff0dc';
       ctx.fillRect(snapX - 28, padTop + plotH + 4, 56, 20);
-      ctx.fillStyle = light ? '#f8fafc' : '#000000';
+      ctx.fillStyle = navy ? '#101B35' : '#000000';
       ctx.fillText(timeLabel, snapX, padTop + plotH + 18);
       ctx.restore();
     }
@@ -1313,13 +1313,6 @@ export default function LiveTradingGraph() {
         {/* Section Header */}
         <Reveal className="flex flex-col lg:flex-row items-start lg:items-end justify-between gap-6 mb-8">
           <div>
-            <div className="liquid-pill inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full mb-3">
-              <span className="h-2 w-2 rounded-full bg-[#FF6B00] live-dot-subtle" />
-              <span className="text-[11px] font-mono uppercase tracking-widest text-[#FF9D42] font-bold">
-                LIVE MARKET CHARTS // REAL-TIME STREAM
-              </span>
-            </div>
-
             <h2 className="text-3xl sm:text-5xl font-black font-heading text-white tracking-tight leading-tight">
               Real-Time <span className="text-gradient-orange">Institutional Feeds</span>
             </h2>
@@ -1327,47 +1320,15 @@ export default function LiveTradingGraph() {
               Live streaming Gold / USD (XAUUSD) candlestick and price feed directly from global market exchanges in real time.
             </p>
           </div>
-
-          <div className="liquid-pill flex items-center gap-3 rounded-full px-4 py-2.5 font-mono text-xs">
-            <div className="flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-emerald-400 live-dot-subtle" />
-              <span className="text-slate-300 font-semibold">LIVE MARKET FEED</span>
-            </div>
-            <span className="text-slate-600">|</span>
-            <span className="text-cyan-400 font-bold">REAL-TIME STREAM</span>
-          </div>
-        </Reveal>
-
-        {/* Active Instrument Card (XAUUSD Only) */}
-        <Reveal delay={70} className="mb-6">
-          <div className="glass-card-orange w-full sm:w-64 p-3.5 rounded-2xl text-left relative overflow-hidden">
-            <div className="absolute top-0 left-0 w-full h-0.5 bg-gradient-to-r from-[#FF6B00] to-[#FF9D42]" />
-            <div className="flex items-center justify-between mb-1">
-              <span className="font-heading font-black text-white text-sm tracking-wide">
-                {ACTIVE_INSTRUMENT.symbol}
-              </span>
-              <span className="text-[9px] font-mono px-2 py-0.5 rounded-full bg-white/[0.06] border border-white/10 text-slate-300">
-                {ACTIVE_INSTRUMENT.tag}
-              </span>
-            </div>
-            <div className="text-xs text-slate-400 truncate mb-1.5 font-light">{ACTIVE_INSTRUMENT.name}</div>
-            <div className="flex items-center justify-between">
-              <span className="font-mono text-[10px] text-slate-400">{ACTIVE_INSTRUMENT.feed}</span>
-              <span className="inline-flex items-center gap-1 text-[10px] font-mono font-semibold text-[#FF9D42]">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 live-dot-subtle" />
-                LIVE
-              </span>
-            </div>
-          </div>
         </Reveal>
 
         {/* Watermark-Free Trading Terminal Shell */}
         <div
           ref={shellRef}
-          className="liquid-panel rounded-3xl overflow-hidden flex flex-col bg-[#06080d]"
+          className="liquid-panel navy-chart-terminal rounded-3xl overflow-hidden flex flex-col bg-[#101B35]"
         >
           {/* Outer Header Controls */}
-          <div className="p-4 sm:p-5 border-b border-white/[0.09] flex flex-col md:flex-row items-start md:items-center justify-between gap-4 bg-[#090c13]/95">
+          <div className="p-4 sm:p-5 border-b border-white/[0.10] flex flex-col md:flex-row items-start md:items-center justify-between gap-4 bg-[#0c162d]">
             <div className="flex items-center gap-3">
               <div>
                 <div className="text-[10px] font-mono text-slate-400 uppercase tracking-wider">
@@ -1376,10 +1337,6 @@ export default function LiveTradingGraph() {
                 <div className="flex items-center gap-2.5 mt-0.5">
                   <span className="text-xl sm:text-2xl font-black font-heading text-white tracking-wide">
                     {ACTIVE_INSTRUMENT.symbol}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5 text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/12 text-emerald-400 border border-emerald-400/30 shadow-[inset_0_1px_0_rgba(167,243,208,0.18)]">
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 live-dot-subtle" />
-                    {status === 'live' ? 'LIVE SPOT FEED' : 'SYNCING FEED'}
                   </span>
                 </div>
               </div>
@@ -1390,10 +1347,10 @@ export default function LiveTradingGraph() {
                 <button
                   type="button"
                   onClick={() => setChartStyle('candles')}
-                  className={`px-3.5 py-1 rounded-full text-xs font-mono flex items-center gap-1.5 transition-colors cursor-pointer ${
+                  className={`px-3.5 py-1 rounded-full text-xs font-mono flex items-center gap-1.5 cursor-pointer ${
                     chartStyle === 'candles' || chartStyle === 'hollow'
-                      ? 'bg-[#FF6B00] text-black font-bold shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]'
-                      : 'text-slate-400 hover:text-white'
+                      ? 'bg-[#93404A] text-white font-bold navy-inset-active'
+                      : 'text-slate-400 hover:text-white hover:bg-white/[0.06]'
                   }`}
                   title="Candlestick View"
                 >
@@ -1403,10 +1360,10 @@ export default function LiveTradingGraph() {
                 <button
                   type="button"
                   onClick={() => setChartStyle('area')}
-                  className={`px-3.5 py-1 rounded-full text-xs font-mono flex items-center gap-1.5 transition-colors cursor-pointer ${
+                  className={`px-3.5 py-1 rounded-full text-xs font-mono flex items-center gap-1.5 cursor-pointer ${
                     chartStyle === 'area' || chartStyle === 'line'
-                      ? 'bg-[#FF6B00] text-black font-bold shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]'
-                      : 'text-slate-400 hover:text-white'
+                      ? 'bg-[#93404A] text-white font-bold navy-inset-active'
+                      : 'text-slate-400 hover:text-white hover:bg-white/[0.06]'
                   }`}
                   title="Area Curve View"
                 >
@@ -1424,10 +1381,10 @@ export default function LiveTradingGraph() {
                       setActiveRangePreset(null);
                       setTimeframe(tf.id);
                     }}
-                    className={`px-2.5 py-1 rounded-full text-xs font-mono uppercase font-bold transition-colors cursor-pointer ${
+                    className={`px-2.5 py-1 rounded-full text-xs font-mono uppercase font-bold cursor-pointer ${
                       timeframe === tf.id
-                        ? 'bg-white/15 text-[#FF9D42] border border-[#FF6B00]/40 shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]'
-                        : 'text-slate-400 hover:text-white border border-transparent'
+                        ? 'bg-white/15 text-[#D48E96] border border-[#D48E96]/50 navy-inset-active'
+                        : 'text-slate-400 hover:text-white hover:bg-white/[0.06] border border-transparent'
                     }`}
                   >
                     {tf.label}
@@ -1438,10 +1395,10 @@ export default function LiveTradingGraph() {
               <button
                 type="button"
                 onClick={() => setShowEma20(!showEma20)}
-                className={`px-3 py-1.5 rounded-full border text-[11px] font-mono transition-colors cursor-pointer ${
+                className={`px-3 py-1.5 rounded-full border text-[11px] font-mono cursor-pointer ${
                   showEma20
-                    ? 'border-cyan-400/45 bg-cyan-500/12 text-cyan-300 shadow-[inset_0_1px_0_rgba(186,230,253,0.2)]'
-                    : 'border-white/10 bg-white/[0.03] text-slate-400 hover:text-white'
+                    ? 'border-cyan-400/45 bg-cyan-500/12 text-cyan-300 navy-inset-active'
+                    : 'navy-inset-well border-white/10 text-slate-400 hover:text-white'
                 }`}
               >
                 EMA 20
@@ -1450,22 +1407,22 @@ export default function LiveTradingGraph() {
           </div>
 
           {/* Inner Terminal Top Toolbar (Chart Styles, Indicators, Zoom, Settings, Snapshot, Fullscreen) */}
-          <div className="px-3 py-2 border-b border-white/[0.08] bg-[#090c14] flex flex-wrap items-center justify-between gap-2 relative z-20">
+          <div className="px-3 py-2 border-b border-white/[0.09] bg-[#0a1328] flex flex-wrap items-center justify-between gap-2 relative z-20">
             <div className="flex flex-wrap items-center gap-1.5">
               {/* Chart Style Dropdown */}
               <div className="relative">
                 <button
                   type="button"
                   onClick={() => setActiveMenu(activeMenu === 'style' ? null : 'style')}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-mono text-slate-200 bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.08] cursor-pointer"
+                  className="navy-inset-well inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-mono text-slate-200 border border-white/[0.08] cursor-pointer"
                   title="Chart Style"
                 >
-                  <CandlestickChart className="w-3.5 h-3.5 text-[#FF9D42]" />
+                  <CandlestickChart className="w-3.5 h-3.5 text-[#D48E96]" />
                   <span>{activeStyleLabel}</span>
                   <ChevronDown className="w-3 h-3 text-slate-400" />
                 </button>
                 {activeMenu === 'style' && (
-                  <div className="absolute left-0 mt-1.5 w-44 rounded-xl bg-[#0d111a] border border-white/15 shadow-2xl p-1 z-30">
+                  <div className="absolute left-0 mt-1.5 w-44 rounded-xl bg-[#0e1934] border border-white/15 shadow-2xl p-1 z-30">
                     {CHART_STYLES.map((opt) => (
                       <button
                         key={opt.id}
@@ -1476,7 +1433,7 @@ export default function LiveTradingGraph() {
                         }}
                         className={`w-full text-left px-3 py-1.5 rounded-lg text-xs font-mono transition-colors cursor-pointer ${
                           chartStyle === opt.id
-                            ? 'bg-[#FF6B00]/20 text-[#FF9D42] font-bold'
+                            ? 'bg-[#AD5E67]/25 text-[#D48E96] font-bold'
                             : 'text-slate-300 hover:bg-white/[0.06]'
                         }`}
                       >
@@ -1492,7 +1449,7 @@ export default function LiveTradingGraph() {
                 <button
                   type="button"
                   onClick={() => setActiveMenu(activeMenu === 'indicators' ? null : 'indicators')}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-mono text-slate-200 bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.08] cursor-pointer"
+                  className="navy-inset-well inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-mono text-slate-200 border border-white/[0.08] cursor-pointer"
                   title="Indicators & Studies"
                 >
                   <SlidersHorizontal className="w-3.5 h-3.5 text-cyan-400" />
@@ -1500,7 +1457,7 @@ export default function LiveTradingGraph() {
                   <ChevronDown className="w-3 h-3 text-slate-400" />
                 </button>
                 {activeMenu === 'indicators' && (
-                  <div className="absolute left-0 mt-1.5 w-56 rounded-xl bg-[#0d111a] border border-white/15 shadow-2xl p-2 z-30 space-y-1">
+                  <div className="absolute left-0 mt-1.5 w-56 rounded-xl bg-[#0e1934] border border-white/15 shadow-2xl p-2 z-30 space-y-1">
                     <button
                       type="button"
                       onClick={() => setShowEma20(!showEma20)}
@@ -1536,7 +1493,7 @@ export default function LiveTradingGraph() {
               </div>
 
               {activeTool !== 'crosshair' && (
-                <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-mono bg-[#FF6B00]/15 border border-[#FF6B00]/35 text-[#FF9D42]">
+                <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-mono bg-[#AD5E67]/20 border border-[#D48E96]/45 text-[#D48E96]">
                   {DRAWING_TOOLS.find((t) => t.id === activeTool)?.label} (Esc to exit)
                 </span>
               )}
@@ -1580,7 +1537,7 @@ export default function LiveTradingGraph() {
                   <Settings className="w-4 h-4" />
                 </button>
                 {activeMenu === 'settings' && (
-                  <div className="absolute right-0 mt-1.5 w-48 rounded-xl bg-[#0d111a] border border-white/15 shadow-2xl p-2 z-30 space-y-1">
+                  <div className="absolute right-0 mt-1.5 w-48 rounded-xl bg-[#0e1934] border border-white/15 shadow-2xl p-2 z-30 space-y-1">
                     <button
                       type="button"
                       onClick={() => setShowGrid(!showGrid)}
@@ -1635,9 +1592,9 @@ export default function LiveTradingGraph() {
           </div>
 
           {/* Main Workspace: Left Drawing Toolbar + Live Canvas Plot */}
-          <div className={`flex bg-[#06080d] ${isFullscreen ? 'flex-1 min-h-0' : ''}`}>
+          <div className={`flex bg-[#101B35] ${isFullscreen ? 'flex-1 min-h-0' : ''}`}>
             {/* Left Vertical Drawing Toolbar */}
-            <div className="w-11 shrink-0 border-r border-white/[0.08] bg-[#080b12] py-2 flex flex-col items-center justify-between select-none">
+            <div className="w-11 shrink-0 border-r border-white/[0.09] bg-[#0b1429] py-2 flex flex-col items-center justify-between select-none">
               <div className="flex flex-col items-center gap-1">
                 {DRAWING_TOOLS.map((tool) => {
                   const Icon = tool.icon;
@@ -1651,9 +1608,9 @@ export default function LiveTradingGraph() {
                         setActiveTool(tool.id);
                       }}
                       title={tool.label}
-                      className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors cursor-pointer ${
+                      className={`w-8 h-8 rounded-lg flex items-center justify-center cursor-pointer ${
                         active
-                          ? 'bg-[#FF6B00]/20 text-[#FF9D42] border border-[#FF6B00]/50'
+                          ? 'bg-[#AD5E67]/25 text-[#D48E96] border border-[#D48E96]/55 navy-inset-active'
                           : 'text-slate-400 hover:text-white hover:bg-white/[0.07]'
                       }`}
                     >
@@ -1700,12 +1657,12 @@ export default function LiveTradingGraph() {
             {/* Canvas Viewport */}
             <div
               ref={containerRef}
-              className="relative flex-1 min-w-0 bg-[#06080d]"
+              className="relative flex-1 min-w-0 bg-[#101B35]"
               style={{ height: isFullscreen ? '100%' : `${chartHeight}px` }}
             >
               {/* Top-left OHLC & Indicator Readout */}
               {legendBar && (
-                <div className="pointer-events-none absolute top-2.5 left-3 z-10 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] bg-[#06080d]/85 px-2.5 py-1 rounded-lg border border-white/[0.07]">
+                <div className="pointer-events-none absolute top-2.5 left-3 z-10 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] navy-inset-well px-2.5 py-1 rounded-lg border border-white/[0.12]">
                   <span className="font-bold text-white">
                     XAU/USD &bull; {activeTimeframe.label}
                   </span>
@@ -1758,7 +1715,7 @@ export default function LiveTradingGraph() {
           </div>
 
           {/* Bottom Date Range & Scale Bar */}
-          <div className="px-3 py-1.5 border-t border-white/[0.08] bg-[#090c14] flex flex-wrap items-center justify-between gap-2">
+          <div className="px-3 py-1.5 border-t border-white/[0.09] bg-[#0a1328] flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-1">
               {RANGE_PRESETS.map((preset) => (
                 <button
@@ -1767,7 +1724,7 @@ export default function LiveTradingGraph() {
                   onClick={() => handleApplyRangePreset(preset)}
                   className={`px-2 py-0.5 rounded text-[11px] font-mono transition-colors cursor-pointer ${
                     activeRangePreset === preset.id
-                      ? 'bg-[#FF6B00]/20 text-[#FF9D42] font-bold'
+                      ? 'bg-[#AD5E67]/25 text-[#D48E96] font-bold'
                       : 'text-slate-400 hover:text-white hover:bg-white/[0.06]'
                   }`}
                 >
@@ -1784,7 +1741,7 @@ export default function LiveTradingGraph() {
                   onClick={() => setLogScale(!logScale)}
                   className={`px-2 py-0.5 rounded text-[11px] font-mono transition-colors cursor-pointer ${
                     logScale
-                      ? 'bg-[#FF6B00]/20 text-[#FF9D42] font-bold'
+                      ? 'bg-[#AD5E67]/25 text-[#D48E96] font-bold'
                       : 'text-slate-400 hover:text-white'
                   }`}
                   title="Toggle Logarithmic Price Scale"
@@ -1794,7 +1751,7 @@ export default function LiveTradingGraph() {
                 <button
                   type="button"
                   onClick={handleResetView}
-                  className="px-2 py-0.5 rounded text-[11px] font-mono text-[#FF9D42] hover:bg-[#FF6B00]/15 cursor-pointer"
+                  className="px-2 py-0.5 rounded text-[11px] font-mono text-[#D48E96] hover:bg-[#AD5E67]/20 cursor-pointer"
                   title="Auto-fit & Jump to Live Edge"
                 >
                   auto

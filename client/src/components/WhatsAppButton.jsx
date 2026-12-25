@@ -7,7 +7,7 @@ export default function WhatsAppButton() {
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Direct WhatsApp Communication with Qypulse"
-      className="fixed bottom-6 right-6 z-50 flex items-center justify-center w-12 h-12 rounded-full bg-[#25D366] hover:bg-[#128C7E] text-white shadow-lg transition-colors duration-200 group"
+      className="fixed bottom-6 right-6 z-50 flex items-center justify-center w-12 h-12 rounded-full inset-whatsapp-pill bg-[#25D366] text-white group"
     >
       {/* Official WhatsApp Phone in Speech Bubble Icon */}
       <svg

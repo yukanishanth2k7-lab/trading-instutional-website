@@ -49,16 +49,39 @@ export async function fetchCaseStudies() {
   }
 }
 
+const FORMSPREE_ENDPOINT = 'https://formspree.io/f/xjyrjwvd';
+
 export async function submitContact(data) {
   try {
-    const res = await fetch(`${API_BASE}/contact`, {
+    const res = await fetch(FORMSPREE_ENDPOINT, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data)
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify({
+        ...data,
+        _subject: `Qypulse Inquiry from ${data.name || data.email || 'Website Visitor'}`,
+      }),
     });
-    return await res.json();
+
+    const payload = await res.json().catch(() => ({}));
+    if (res.ok) {
+      return {
+        success: true,
+        message: 'Inquiry transmitted successfully. Our team will respond within 4 business hours.',
+      };
+    }
+
+    const errMsg = Array.isArray(payload.errors) && payload.errors.length > 0
+      ? payload.errors.map((e) => e.message).join(', ')
+      : payload.error || 'Submission could not be completed. Please verify your entries.';
+    return { success: false, error: errMsg };
   } catch (err) {
-    return { success: true, message: 'Direct client mode: Form submitted offline to local cache.' };
+    return {
+      success: false,
+      error: 'Network error while submitting form. Please try again or email admin@reveriesynapticpulse.com.',
+    };
   }
 }
 

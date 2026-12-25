@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { X } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 
 const LIQUIDITY_POOL_DEFS = [
@@ -109,6 +108,9 @@ const THEME_PALETTES = {
     floorGridCss: 'rgba(255, 240, 220, 0.045)',
     floorAccentCss: 'rgba(0, 140, 134, 0.12)',
     burgundyDeep: 0x5c1118,
+    burgundyRich: 0x790b13,
+    navyDark: 0x101b35,
+    ivoryWarm: 0xfff0dc,
     ivory: 0xfff0dc,
     champagne: 0xe4d1ba,
     teal: 0x008c86,
@@ -125,6 +127,9 @@ const THEME_PALETTES = {
     floorGridCss: 'rgba(30, 41, 59, 0.055)',
     floorAccentCss: 'rgba(0, 140, 134, 0.11)',
     burgundyDeep: 0x790b13,
+    burgundyRich: 0x790b13,
+    navyDark: 0x101b35,
+    ivoryWarm: 0xfff0dc,
     ivory: 0x1e293b,
     champagne: 0x475569,
     teal: 0x008c86,
@@ -141,6 +146,9 @@ const THEME_PALETTES = {
     floorGridCss: 'rgba(255, 240, 220, 0.045)',
     floorAccentCss: 'rgba(0, 140, 134, 0.12)',
     burgundyDeep: 0x1b3620,
+    burgundyRich: 0x790b13,
+    navyDark: 0x101b35,
+    ivoryWarm: 0xfff0dc,
     ivory: 0xfff0dc,
     champagne: 0xd9cbb8,
     teal: 0x008c86,
@@ -157,6 +165,9 @@ const THEME_PALETTES = {
     floorGridCss: 'rgba(255, 240, 220, 0.04)',
     floorAccentCss: 'rgba(0, 140, 134, 0.12)',
     burgundyDeep: 0x162044,
+    burgundyRich: 0x790b13,
+    navyDark: 0x101b35,
+    ivoryWarm: 0xfff0dc,
     ivory: 0xfff0dc,
     champagne: 0xcbd5e1,
     teal: 0x008c86,
@@ -385,14 +396,18 @@ function createStudioEnvironment(renderer, palette) {
   envScene.background = new THREE.Color(palette.bgFog);
 
   const softBoxGeo = new THREE.PlaneGeometry(24, 6);
-  const topLightMat = new THREE.MeshBasicMaterial({ color: palette.ivory, side: THREE.DoubleSide });
+  const topLightMat = new THREE.MeshBasicMaterial({ color: palette.ivoryWarm, side: THREE.DoubleSide });
   const sideTealMat = new THREE.MeshBasicMaterial({ color: palette.tealBright, side: THREE.DoubleSide });
   const warmSideMat = new THREE.MeshBasicMaterial({ color: palette.champagne, side: THREE.DoubleSide });
+  const burgundyBounceMat = new THREE.MeshBasicMaterial({ color: palette.burgundyRich, side: THREE.DoubleSide });
+  const navyHorizonMat = new THREE.MeshBasicMaterial({ color: palette.navyDark, side: THREE.DoubleSide });
 
   [
     { pos: [0, 12, 4], rot: [Math.PI / 2.6, 0, 0], mat: topLightMat },
     { pos: [-12, 4, 2], rot: [0, Math.PI / 2.2, 0], mat: sideTealMat },
     { pos: [12, 5, -4], rot: [0, -Math.PI / 2.2, 0], mat: warmSideMat },
+    { pos: [0, -7, -6], rot: [-Math.PI / 2.4, 0, 0], mat: burgundyBounceMat },
+    { pos: [0, 3, -13], rot: [0, 0, 0], mat: navyHorizonMat },
   ].forEach((p) => {
     const m = new THREE.Mesh(softBoxGeo, p.mat);
     m.position.set(...p.pos);
@@ -400,13 +415,55 @@ function createStudioEnvironment(renderer, palette) {
     envScene.add(m);
   });
 
-  const rt = pmrem.fromScene(envScene, 0.07);
+  const rt = pmrem.fromScene(envScene, 0.065);
   softBoxGeo.dispose();
   topLightMat.dispose();
   sideTealMat.dispose();
   warmSideMat.dispose();
+  burgundyBounceMat.dispose();
+  navyHorizonMat.dispose();
   pmrem.dispose();
   return rt;
+}
+
+function createTranslucentRibbonGeo(curve, width = 0.24, segments = 64) {
+  const frames = curve.computeFrenetFrames(segments, false);
+  const positions = [];
+  const normals = [];
+  const uvs = [];
+  const indices = [];
+  const halfW = width * 0.5;
+
+  for (let i = 0; i <= segments; i++) {
+    const t = i / segments;
+    const pt = curve.getPointAt(t);
+    const binormal = frames.binormals[i];
+    const normal = frames.normals[i];
+    const twist = Math.sin(t * Math.PI) * 0.35;
+    const axis = binormal.clone().multiplyScalar(Math.cos(twist)).add(normal.clone().multiplyScalar(Math.sin(twist))).normalize();
+    const surfN = normal.clone().multiplyScalar(Math.cos(twist)).sub(binormal.clone().multiplyScalar(Math.sin(twist))).normalize();
+
+    const left = pt.clone().addScaledVector(axis, -halfW);
+    const right = pt.clone().addScaledVector(axis, halfW);
+    positions.push(left.x, left.y, left.z, right.x, right.y, right.z);
+    normals.push(surfN.x, surfN.y, surfN.z, surfN.x, surfN.y, surfN.z);
+    uvs.push(t, 0, t, 1);
+
+    if (i < segments) {
+      const a = i * 2;
+      const b = a + 1;
+      const c = a + 2;
+      const d = a + 3;
+      indices.push(a, c, b, b, c, d);
+    }
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geo.setIndex(indices);
+  return geo;
 }
 
 function createFloorGridTexture(palette) {
@@ -532,11 +589,9 @@ function evaluateFluidHeightCPU(wx, wz, elapsed, trails, ripples) {
  */
 export default function InteractiveQuantCore() {
   const containerRef = useRef(null);
-  const activeObjectRef = useRef(null); // { id, focusPos, kind, ... }
   const burstEnergyRef = useRef(0);
 
   const { theme } = useTheme();
-  const [activeCard, setActiveCard] = useState(null);
   const [webglError, setWebglError] = useState(false);
 
   useEffect(() => {
@@ -761,7 +816,6 @@ export default function InteractiveQuantCore() {
         bevelSegments: 1,
       })
     );
-    // Center thickness along Z and rotate so +X profile points along +Z outward from edge
     qfpLeadGeo.translate(0, 0, -0.014);
     qfpLeadGeo.rotateY(-Math.PI / 2);
 
@@ -788,7 +842,6 @@ export default function InteractiveQuantCore() {
       const edgeHalf = 236;
       const leadsPerSide = 20;
 
-      // Dense micro-trace bus lines fanning at 45-degree bends from die perimeter to edge pads
       cCtx.lineWidth = 2.0;
       bCtx.lineWidth = 2.4;
 
@@ -821,7 +874,6 @@ export default function InteractiveQuantCore() {
             ctx.stroke();
           });
 
-          // Fine bond-pad ticks along die edge
           cCtx.fillStyle = brightCss;
           cCtx.globalAlpha = 0.72;
           cCtx.fillRect(dieX - 2, dieHalf - 10, 4, 10);
@@ -829,7 +881,6 @@ export default function InteractiveQuantCore() {
           bCtx.fillRect(dieX - 2, dieHalf - 10, 4, 10);
         }
 
-        // Cross-bus horizontal etched trace rings around the die cavity
         cCtx.strokeStyle = traceCss;
         cCtx.globalAlpha = 0.35;
         bCtx.strokeStyle = '#707070';
@@ -846,7 +897,6 @@ export default function InteractiveQuantCore() {
           bCtx.stroke();
         }
 
-        // Asymmetric micro-logic / SRAM grid blocks like decapped die floor
         cCtx.fillStyle = traceCss;
         bCtx.fillStyle = '#8e8e8e';
         for (let bx = 0; bx < 4; bx++) {
@@ -953,7 +1003,6 @@ export default function InteractiveQuantCore() {
       dieMesh.position.y = 0.046;
       dieMesh.castShadow = true;
 
-      // 80 dense metallic gull-wing leads (20 per edge) via InstancedMesh
       const leadsInstanced = new THREE.InstancedMesh(qfpLeadGeo, leadMat, totalLeads);
       leadsInstanced.castShadow = true;
       let leadIdx = 0;
@@ -975,8 +1024,67 @@ export default function InteractiveQuantCore() {
       }
       leadsInstanced.instanceMatrix.needsUpdate = true;
 
+      // Layered 3D Bid/Ask Liquidity Depth Strata suspended cleanly above QFP chip
+      const stanchionMat = track(
+        new THREE.MeshStandardMaterial({
+          color: palette.navyDark,
+          metalness: 0.88,
+          roughness: 0.22,
+        })
+      );
+      const trimMat = track(
+        new THREE.MeshStandardMaterial({
+          color: palette.ivoryWarm,
+          emissive: isBid ? palette.teal : palette.burgundyRich,
+          emissiveIntensity: 0.28,
+          metalness: 0.82,
+          roughness: 0.2,
+        })
+      );
+      const stanchionGeo = track(new THREE.BoxGeometry(0.022, 0.56, 0.022));
+      [
+        [-0.72, -0.72],
+        [0.72, -0.72],
+        [-0.72, 0.72],
+        [0.72, 0.72],
+      ].forEach(([sx, sz]) => {
+        const post = new THREE.Mesh(stanchionGeo, stanchionMat);
+        post.position.set(sx, 0.34, sz);
+        group.add(post);
+      });
+
+      const depthPlates = [];
+      for (let tier = 0; tier < 3; tier++) {
+        const span = 1.38 - tier * 0.28;
+        const baseY = 0.28 + tier * 0.14;
+        const strataMat = track(
+          new THREE.MeshPhysicalMaterial({
+            color: isBid ? palette.teal : palette.burgundyRich,
+            emissive: isBid ? palette.tealBright : palette.burgundyRich,
+            emissiveIntensity: 0.16,
+            metalness: 0.14,
+            roughness: 0.1,
+            transmission: 0.7,
+            ior: 1.48,
+            clearcoat: 1.0,
+            transparent: true,
+            opacity: 0.54 - tier * 0.08,
+          })
+        );
+        const plateGeo = track(new THREE.BoxGeometry(span, 0.018, span));
+        const plate = new THREE.Mesh(plateGeo, strataMat);
+        plate.position.y = baseY;
+        const edgeRim = new THREE.LineSegments(track(new THREE.EdgesGeometry(plateGeo)), track(new THREE.LineBasicMaterial({ color: isBid ? palette.tealBright : palette.ivoryWarm, transparent: true, opacity: 0.68 })));
+        plate.add(edgeRim);
+        const frontBar = new THREE.Mesh(track(new THREE.BoxGeometry(span * 0.55, 0.022, 0.022)), trimMat);
+        frontBar.position.z = span * 0.5;
+        plate.add(frontBar);
+        group.add(plate);
+        depthPlates.push({ mesh: plate, mat: strataMat, baseY, tier });
+      }
+
       const hitMesh = new THREE.Mesh(poolHitGeo, invisibleHitMat);
-      hitMesh.position.y = 0.16;
+      hitMesh.position.y = 0.32;
       hitMesh.userData.interactiveObj = {
         id: def.id,
         kind: 'pool',
@@ -985,13 +1093,146 @@ export default function InteractiveQuantCore() {
         title: def.title,
         metric: def.metric,
         detail: def.detail,
-        focusPos: [def.pos[0], -1.2, def.pos[2]],
+        focusPos: [def.pos[0], -1.1, def.pos[2]],
       };
       interactiveMeshes.push(hitMesh);
 
       group.add(cavityBaseMesh, frameMesh, cavityFloorMesh, dieMesh, leadsInstanced, hitMesh);
       midDepthGroup.add(group);
-      liquidityPools.push({ def, group, glassMat: dieMat, cavityMat, traceMat: leadMat });
+      liquidityPools.push({ def, group, glassMat: dieMat, cavityMat, traceMat: leadMat, depthPlates });
+    });
+
+    // -------------------------------------------------------------------------
+    // DECORATIVE ARCHITECTURAL SYSTEMS (Glass Colonnade, Curved System Ribbons & Bus Trusses)
+    // -------------------------------------------------------------------------
+    const archDarkNavyMat = track(
+      new THREE.MeshStandardMaterial({
+        color: palette.navyDark,
+        metalness: 0.85,
+        roughness: 0.24,
+      })
+    );
+    const archBurgundyGlassMat = track(
+      new THREE.MeshPhysicalMaterial({
+        color: palette.burgundyRich,
+        emissive: palette.burgundyRich,
+        emissiveIntensity: 0.14,
+        metalness: 0.15,
+        roughness: 0.1,
+        transmission: 0.72,
+        ior: 1.5,
+        clearcoat: 1.0,
+        transparent: true,
+        opacity: 0.62,
+      })
+    );
+    const archAquaGlassMat = track(
+      new THREE.MeshPhysicalMaterial({
+        color: palette.teal,
+        emissive: palette.tealBright,
+        emissiveIntensity: 0.14,
+        metalness: 0.12,
+        roughness: 0.08,
+        transmission: 0.74,
+        ior: 1.48,
+        clearcoat: 1.0,
+        transparent: true,
+        opacity: 0.56,
+      })
+    );
+    const archIvoryTrimMat = track(
+      new THREE.MeshStandardMaterial({
+        color: palette.ivoryWarm,
+        emissive: palette.ivoryWarm,
+        emissiveIntensity: 0.22,
+        metalness: 0.78,
+        roughness: 0.2,
+      })
+    );
+
+    // 1) Floating Background Architectural Smoked-Glass Fins along Horizon
+    const horizonFins = [];
+    const finPositions = [-4.6, -1.8, 0.9, 3.6, 6.4, 9.2];
+    const finGlassGeo = track(new THREE.BoxGeometry(0.1, 1.35, 0.72));
+    const finMullionGeo = track(new THREE.BoxGeometry(0.036, 1.42, 0.036));
+    const finCapGeo = track(new THREE.BoxGeometry(0.13, 0.025, 0.78));
+    finPositions.forEach((fx, fIdx) => {
+      const finGroup = new THREE.Group();
+      const baseH = -0.88 + (fIdx % 3) * 0.16;
+      finGroup.position.set(fx, baseH, -5.85 - (fIdx % 2) * 0.45);
+      const isAquaFin = fIdx % 2 === 0;
+      const blade = new THREE.Mesh(finGlassGeo, isAquaFin ? archAquaGlassMat : archBurgundyGlassMat);
+      blade.castShadow = true;
+      const mullion = new THREE.Mesh(finMullionGeo, archDarkNavyMat);
+      mullion.position.z = 0.36;
+      const topCap = new THREE.Mesh(finCapGeo, archIvoryTrimMat);
+      topCap.position.y = 0.69;
+      finGroup.add(blade, mullion, topCap);
+      bgDepthGroup.add(finGroup);
+      horizonFins.push({ group: finGroup, baseY: baseH, phase: fIdx * 0.85 });
+    });
+
+    // 2) Illuminated Metallic Floor Bus Conduits connecting Pools <-> Matching Engine
+    [LIQUIDITY_POOL_DEFS[0].pos, LIQUIDITY_POOL_DEFS[1].pos].forEach((pPos, idx) => {
+      const startV = new THREE.Vector3(pPos[0], -1.42, pPos[2]);
+      const midV = new THREE.Vector3((pPos[0] + ORDER_FLOW_DEFS[2].pos[0]) * 0.5, -1.42, (pPos[2] + ORDER_FLOW_DEFS[2].pos[2]) * 0.5 + (idx === 0 ? 0.55 : -0.45));
+      const endV = new THREE.Vector3(ORDER_FLOW_DEFS[2].pos[0], -1.42, ORDER_FLOW_DEFS[2].pos[2]);
+      const trussCurve = new THREE.CatmullRomCurve3([startV, midV, endV]);
+      midDepthGroup.add(
+        new THREE.Mesh(track(new THREE.TubeGeometry(trussCurve, 28, 0.024, 6, false)), archDarkNavyMat),
+        new THREE.Mesh(track(new THREE.TubeGeometry(trussCurve, 28, 0.009, 6, false)), idx === 0 ? archAquaGlassMat : archIvoryTrimMat)
+      );
+    });
+
+    // 3) Curved Translucent Architectural Ribbons connecting Systems
+    const decoRibbons = [];
+    const ribbonSpecs = [
+      {
+        pts: [
+          new THREE.Vector3(-0.8, -1.15, -1.4),
+          new THREE.Vector3(0.85, -0.32, -0.8),
+          new THREE.Vector3(2.4, 0.12, -1.2),
+          new THREE.Vector3(4.0, -0.26, -1.9),
+          new THREE.Vector3(5.4, -1.15, -2.8),
+        ],
+        width: 0.22,
+        mat: archBurgundyGlassMat,
+        edgeColor: palette.ivoryWarm,
+      },
+      {
+        pts: [
+          new THREE.Vector3(1.6, 0.15, -0.4),
+          new THREE.Vector3(2.55, 0.85, -0.55),
+          new THREE.Vector3(3.65, 1.18, -0.78),
+          new THREE.Vector3(4.4, 1.35, -0.9),
+        ],
+        width: 0.16,
+        mat: archAquaGlassMat,
+        edgeColor: palette.tealBright,
+      },
+      {
+        pts: [
+          new THREE.Vector3(0.4, 0.5, -3.6),
+          new THREE.Vector3(0.75, 1.12, -3.05),
+          new THREE.Vector3(1.1, 1.25, -2.5),
+          new THREE.Vector3(2.25, 0.92, -2.1),
+          new THREE.Vector3(3.3, 0.45, -1.8),
+        ],
+        width: 0.15,
+        mat: archBurgundyGlassMat,
+        edgeColor: palette.ivoryWarm,
+      },
+    ];
+    ribbonSpecs.forEach((spec, rIdx) => {
+      const rCurve = new THREE.CatmullRomCurve3(spec.pts);
+      const rGeo = track(createTranslucentRibbonGeo(rCurve, spec.width, 64));
+      const rMesh = new THREE.Mesh(rGeo, spec.mat);
+      const rRail = new THREE.Mesh(
+        track(new THREE.TubeGeometry(rCurve, 48, 0.006, 6, false)),
+        track(new THREE.MeshBasicMaterial({ color: spec.edgeColor, transparent: true, opacity: 0.55 }))
+      );
+      midDepthGroup.add(rMesh, rRail);
+      decoRibbons.push({ mesh: rMesh, rail: rRail, mat: spec.mat, idx: rIdx });
     });
 
     // -------------------------------------------------------------------------
@@ -1164,14 +1405,15 @@ export default function InteractiveQuantCore() {
     const maLine = new THREE.Line(maGeo, maLineMat);
     midDepthGroup.add(maLine);
 
-    const wpGeo = track(new THREE.OctahedronGeometry(0.11, 0));
-    const wpRingGeo = track(new THREE.TorusGeometry(0.17, 0.01, 10, 32));
+    const wpGeo = track(new THREE.OctahedronGeometry(0.105, 0));
+    const wpBracketGeo = track(new THREE.BoxGeometry(0.24, 0.024, 0.24));
+    const wpBracketEdges = track(new THREE.EdgesGeometry(wpBracketGeo));
     const wpHitGeo = track(new THREE.SphereGeometry(0.28, 12, 12));
 
     const trajectoryWaypoints = TRAJECTORY_POINTS.map((tp) => {
       const wpMat = track(
         new THREE.MeshStandardMaterial({
-          color: palette.ivory,
+          color: palette.ivoryWarm,
           emissive: palette.teal,
           emissiveIntensity: 0.42,
           metalness: 0.85,
@@ -1181,8 +1423,7 @@ export default function InteractiveQuantCore() {
       const group = new THREE.Group();
       const gem = new THREE.Mesh(wpGeo, wpMat);
       gem.castShadow = true;
-      const ring = new THREE.Mesh(wpRingGeo, wpMat);
-      ring.rotation.x = Math.PI / 2;
+      const caliper = new THREE.LineSegments(wpBracketEdges, track(new THREE.LineBasicMaterial({ color: palette.navyDark, transparent: true, opacity: 0.85 })));
       const hitMesh = new THREE.Mesh(wpHitGeo, invisibleHitMat);
       hitMesh.userData.interactiveObj = {
         id: tp.id,
@@ -1199,9 +1440,9 @@ export default function InteractiveQuantCore() {
         },
       };
       interactiveMeshes.push(hitMesh);
-      group.add(gem, ring, hitMesh);
+      group.add(gem, caliper, hitMesh);
       midDepthGroup.add(group);
-      return { def: tp, group, gem, ring, wpMat };
+      return { def: tp, group, gem, ring: caliper, wpMat };
     });
 
     // Support & Resistance Rails
@@ -1220,28 +1461,31 @@ export default function InteractiveQuantCore() {
     midDepthGroup.add(resistanceRail, supportRail);
 
     // -------------------------------------------------------------------------
-    // SYSTEM B: ORDER FLOW — Gyroscopic Flow Nodes & Buy/Sell Directional Streams
+    // SYSTEM B: ORDER FLOW & DETAILED CENTRAL MATCHING ENGINE MECHANISM
     // -------------------------------------------------------------------------
     const flowNodes = [];
-    const flowNodeDiscGeo = track(new THREE.CylinderGeometry(0.19, 0.19, 0.032, 32));
-    const flowGimbalGeo = track(new THREE.TorusGeometry(0.26, 0.012, 12, 42));
-    const flowHitGeo = track(new THREE.SphereGeometry(0.36, 12, 12));
+    const flowBasePlinthGeo = track(new THREE.BoxGeometry(0.36, 0.04, 0.36));
+    const flowNozzleCoreGeo = track(new THREE.OctahedronGeometry(0.115, 0));
+    const flowYokeBarGeo = track(new THREE.BoxGeometry(0.38, 0.028, 0.028));
+    const flowHitGeo = track(new THREE.SphereGeometry(0.4, 12, 12));
+    let matchingEngine = null;
 
     ORDER_FLOW_DEFS.forEach((def) => {
       const anchor = new THREE.Group();
       anchor.position.set(...def.pos);
       const isBuy = def.bias === 'buy';
       const isSell = def.bias === 'sell';
-      const accentHex = isBuy ? palette.tealBright : isSell ? palette.bearColor : palette.ivory;
+      const isEq = def.bias === 'eq';
+      const accentHex = isBuy ? palette.tealBright : isSell ? palette.bearColor : palette.ivoryWarm;
 
       const discMat = track(
         new THREE.MeshPhysicalMaterial({
-          color: palette.glassTint,
+          color: isEq ? palette.burgundyRich : palette.glassTint,
           metalness: 0.2,
-          roughness: 0.12,
-          transmission: 0.62,
-          ior: 1.48,
-          clearcoat: 0.92,
+          roughness: 0.1,
+          transmission: 0.68,
+          ior: 1.5,
+          clearcoat: 1.0,
           transparent: true,
           opacity: 0.88,
         })
@@ -1249,57 +1493,137 @@ export default function InteractiveQuantCore() {
       const coreMat = track(
         new THREE.MeshStandardMaterial({
           color: accentHex,
-          emissive: accentHex,
+          emissive: isBuy ? palette.tealBright : isSell ? palette.burgundyRich : palette.teal,
           emissiveIntensity: 0.45,
-          metalness: 0.82,
-          roughness: 0.16,
+          metalness: 0.86,
+          roughness: 0.18,
         })
       );
 
-      const disc = new THREE.Mesh(flowNodeDiscGeo, discMat);
-      disc.castShadow = true;
-      const g1 = new THREE.Mesh(flowGimbalGeo, coreMat);
-      g1.rotation.x = Math.PI / 2;
-      const g2 = new THREE.Mesh(flowGimbalGeo, coreMat);
-      g2.rotation.y = Math.PI / 3;
-      const corePin = new THREE.Mesh(track(new THREE.SphereGeometry(0.065, 16, 16)), coreMat);
-      const hitSphere = new THREE.Mesh(flowHitGeo, invisibleHitMat);
-      hitSphere.userData.interactiveObj = {
-        id: def.id,
-        kind: 'flow',
-        system: def.system,
-        code: def.code,
-        title: def.title,
-        metric: def.metric,
-        detail: def.detail,
-        focusPos: def.pos,
-      };
-      interactiveMeshes.push(hitSphere);
+      if (isEq) {
+        // Detailed Central Matching-Engine Mechanism (No Saturn Rings)
+        const enginePlinth = new THREE.Mesh(track(new THREE.BoxGeometry(0.62, 0.06, 0.54)), archDarkNavyMat);
+        enginePlinth.position.y = -0.22;
+        enginePlinth.castShadow = true;
 
-      const tether = new THREE.Line(
-        track(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, -1.45 - def.pos[1], 0)])),
-        track(new THREE.LineBasicMaterial({ color: accentHex, transparent: true, opacity: 0.35 }))
-      );
+        const pedColumn = new THREE.Mesh(track(new THREE.BoxGeometry(0.24, 1.38, 0.24)), archDarkNavyMat);
+        pedColumn.position.y = -0.94;
+        pedColumn.receiveShadow = true;
 
-      anchor.add(disc, g1, g2, corePin, hitSphere, tether);
-      midDepthGroup.add(anchor);
-      flowNodes.push({ def, anchor, disc, g1, g2, coreMat, basePos: [...def.pos] });
+        // 4 architectural corner pilasters enclosing central crystal matching chamber
+        const pilasterGeo = track(new THREE.BoxGeometry(0.036, 0.48, 0.036));
+        [
+          [-0.25, -0.2],
+          [0.25, -0.2],
+          [-0.25, 0.2],
+          [0.25, 0.2],
+        ].forEach(([px, pz]) => {
+          const pil = new THREE.Mesh(pilasterGeo, archDarkNavyMat);
+          pil.position.set(px, 0.02, pz);
+          pil.castShadow = true;
+          anchor.add(pil);
+        });
+
+        // Top & bottom champagne/ivory bridge beams
+        const railGeo = track(new THREE.BoxGeometry(0.56, 0.026, 0.44));
+        const topRail = new THREE.Mesh(railGeo, archIvoryTrimMat);
+        topRail.position.y = 0.26;
+        const botRail = new THREE.Mesh(railGeo, archDarkNavyMat);
+        botRail.position.y = -0.21;
+
+        // Central optical matching prism + vertical fill shuttle piston
+        const enginePrism = new THREE.Mesh(track(new THREE.BoxGeometry(0.24, 0.34, 0.24)), discMat);
+        enginePrism.castShadow = true;
+        const prismFrame = new THREE.LineSegments(track(new THREE.EdgesGeometry(new THREE.BoxGeometry(0.245, 0.345, 0.245))), track(new THREE.LineBasicMaterial({ color: palette.ivoryWarm })));
+        enginePrism.add(prismFrame);
+
+        const shuttlePiston = new THREE.Mesh(track(new THREE.BoxGeometry(0.075, 0.28, 0.075)), coreMat);
+
+        // Reciprocating Bid (Aqua) & Ask (Burgundy) shutter blades sliding on horizontal rails
+        const bladeGeo = track(new THREE.BoxGeometry(0.14, 0.22, 0.16));
+        const bidBlade = new THREE.Mesh(bladeGeo, track(new THREE.MeshStandardMaterial({ color: palette.teal, emissive: palette.tealBright, emissiveIntensity: 0.35, metalness: 0.78, roughness: 0.2 })));
+        bidBlade.position.set(-0.22, 0.02, 0);
+        const askBlade = new THREE.Mesh(bladeGeo, track(new THREE.MeshStandardMaterial({ color: palette.burgundyRich, emissive: palette.bearColor, emissiveIntensity: 0.35, metalness: 0.78, roughness: 0.2 })));
+        askBlade.position.set(0.22, 0.02, 0);
+
+        const hitEngine = new THREE.Mesh(track(new THREE.BoxGeometry(0.75, 0.68, 0.68)), invisibleHitMat);
+        hitEngine.userData.interactiveObj = {
+          id: def.id,
+          kind: 'flow',
+          system: 'Central Matching Engine',
+          code: 'ENGINE-EQ',
+          title: 'Order-Book Matching Engine',
+          metric: 'Bid / Ask Crossing Core',
+          detail: 'Central institutional matching chamber pairing incoming buy & sell streams across zero-custody rails.',
+          focusPos: def.pos,
+        };
+        interactiveMeshes.push(hitEngine);
+
+        anchor.add(enginePlinth, pedColumn, topRail, botRail, enginePrism, shuttlePiston, bidBlade, askBlade, hitEngine);
+        midDepthGroup.add(anchor);
+        matchingEngine = { def, anchor, enginePrism, shuttlePiston, bidBlade, askBlade, coreMat, basePos: [...def.pos] };
+      } else {
+        // Rectangular architectural injector prism + chamfered dark navy yoke (No Saturn Rings)
+        const base = new THREE.Mesh(flowBasePlinthGeo, archDarkNavyMat);
+        base.castShadow = true;
+        const crystalPrism = new THREE.Mesh(track(new THREE.BoxGeometry(0.22, 0.24, 0.22)), discMat);
+        crystalPrism.position.y = 0.08;
+        const coreCrystal = new THREE.Mesh(flowNozzleCoreGeo, coreMat);
+        coreCrystal.position.y = 0.08;
+        const yokeBar = new THREE.Mesh(flowYokeBarGeo, archIvoryTrimMat);
+        yokeBar.position.y = 0.21;
+        const pillarSupport = new THREE.Mesh(track(new THREE.BoxGeometry(0.055, Math.abs(-1.45 - def.pos[1]), 0.055)), archDarkNavyMat);
+        pillarSupport.position.y = (-1.45 - def.pos[1]) * 0.5;
+
+        const hitSphere = new THREE.Mesh(flowHitGeo, invisibleHitMat);
+        hitSphere.userData.interactiveObj = {
+          id: def.id,
+          kind: 'flow',
+          system: def.system,
+          code: def.code,
+          title: def.title,
+          metric: def.metric,
+          detail: def.detail,
+          focusPos: def.pos,
+        };
+        interactiveMeshes.push(hitSphere);
+
+        anchor.add(base, crystalPrism, coreCrystal, yokeBar, pillarSupport, hitSphere);
+        midDepthGroup.add(anchor);
+        flowNodes.push({ def, anchor, crystalPrism, yokeBar, coreCrystal, coreMat, basePos: [...def.pos] });
+      }
     });
 
-    // Dedicated Directional Buy-Side & Sell-Side Stream Conduits connecting Pools <-> Flow Nodes
+    // Transparent Optical Glass Channels Carrying Buy/Sell Streams + Light Trails
     const streamConduits = [];
     const flowStreamSpecs = [
       { from: LIQUIDITY_POOL_DEFS[0].pos, to: ORDER_FLOW_DEFS[0].pos, yLift: 0.65, color: palette.tealBright, bias: 'buy' },
       { from: ORDER_FLOW_DEFS[0].pos, to: ORDER_FLOW_DEFS[2].pos, yLift: 0.52, color: palette.tealBright, bias: 'buy' },
       { from: LIQUIDITY_POOL_DEFS[1].pos, to: ORDER_FLOW_DEFS[1].pos, yLift: 0.72, color: palette.bearColor, bias: 'sell' },
-      { from: ORDER_FLOW_DEFS[1].pos, to: ORDER_FLOW_DEFS[2].pos, yLift: 0.5, color: palette.ivory, bias: 'sell' },
+      { from: ORDER_FLOW_DEFS[1].pos, to: ORDER_FLOW_DEFS[2].pos, yLift: 0.5, color: palette.burgundyRich, bias: 'sell' },
     ];
-    const dirSlugGeo = track(new THREE.CapsuleGeometry(0.018, 0.08, 4, 8));
+    const dirSlugGeo = track(new THREE.CapsuleGeometry(0.019, 0.085, 4, 8));
     dirSlugGeo.rotateX(Math.PI / 2);
+    const trailSlugGeo = track(new THREE.CapsuleGeometry(0.012, 0.055, 4, 6));
+    trailSlugGeo.rotateX(Math.PI / 2);
+
+    const outerGlassChannelMat = track(
+      new THREE.MeshPhysicalMaterial({
+        color: palette.ivoryWarm,
+        metalness: 0.08,
+        roughness: 0.06,
+        transmission: 0.82,
+        ior: 1.48,
+        clearcoat: 1.0,
+        transparent: true,
+        opacity: 0.36,
+        depthWrite: false,
+      })
+    );
 
     flowStreamSpecs.forEach((sp, sIdx) => {
-      const a = new THREE.Vector3(sp.from[0], sp.from[1] + 0.15, sp.from[2]);
-      const b = new THREE.Vector3(sp.to[0], sp.to[1], sp.to[2]);
+      const a = new THREE.Vector3(sp.from[0], sp.from[1] + 0.18, sp.from[2]);
+      const b = new THREE.Vector3(sp.to[0], sp.to[1] + 0.05, sp.to[2]);
       const mid = a.clone().lerp(b, 0.5);
       mid.y += sp.yLift;
       const curve = new THREE.CatmullRomCurve3([a, mid, b]);
@@ -1307,21 +1631,32 @@ export default function InteractiveQuantCore() {
         new THREE.MeshStandardMaterial({
           color: sp.color,
           emissive: sp.color,
-          emissiveIntensity: 0.25,
-          metalness: 0.8,
-          roughness: 0.22,
+          emissiveIntensity: 0.35,
+          metalness: 0.85,
+          roughness: 0.2,
           transparent: true,
-          opacity: 0.52,
+          opacity: 0.58,
         })
       );
-      midDepthGroup.add(new THREE.Mesh(track(new THREE.TubeGeometry(curve, 32, 0.01, 6, false)), tubeMat));
+      // Outer transparent glass channel + inner luminous rail
+      midDepthGroup.add(
+        new THREE.Mesh(track(new THREE.TubeGeometry(curve, 36, 0.044, 10, false)), outerGlassChannelMat),
+        new THREE.Mesh(track(new THREE.TubeGeometry(curve, 36, 0.0085, 6, false)), tubeMat)
+      );
 
       const slugMat = track(new THREE.MeshBasicMaterial({ color: sp.color }));
+      const trailMat1 = track(new THREE.MeshBasicMaterial({ color: sp.color, transparent: true, opacity: 0.52 }));
+      const trailMat2 = track(new THREE.MeshBasicMaterial({ color: sp.color, transparent: true, opacity: 0.25 }));
       for (let k = 0; k < 3; k++) {
         const slug = new THREE.Mesh(dirSlugGeo, slugMat);
-        midDepthGroup.add(slug);
+        const trail1 = new THREE.Mesh(trailSlugGeo, trailMat1);
+        const trail2 = new THREE.Mesh(trailSlugGeo, trailMat2);
+        trail2.scale.setScalar(0.7);
+        midDepthGroup.add(slug, trail1, trail2);
         streamConduits.push({
           mesh: slug,
+          trail1,
+          trail2,
           curve,
           tubeMat,
           bias: sp.bias,
@@ -1332,50 +1667,50 @@ export default function InteractiveQuantCore() {
     });
 
     // -------------------------------------------------------------------------
-    // SYSTEM E: EXECUTION NETWORKS — 3D Routing Gateways & Transaction Flows
+    // SYSTEM E: EXECUTION NETWORKS — Architectural Prism Gateways & Routing Flows
     // -------------------------------------------------------------------------
     const gateways = [];
-    const gwSpindleGeo = track(new THREE.CylinderGeometry(0.048, 0.075, 0.54, 16));
-    const gwRing1Geo = track(new THREE.TorusGeometry(0.22, 0.01, 10, 36));
-    const gwRing2Geo = track(new THREE.TorusGeometry(0.3, 0.009, 10, 36));
-    const gwGlassGeo = track(new THREE.CylinderGeometry(0.16, 0.16, 0.26, 20));
+    const gwSpindleGeo = track(new THREE.BoxGeometry(0.11, 0.54, 0.11));
+    const gwCageGeo = track(new THREE.BoxGeometry(0.36, 0.3, 0.36));
+    const gwCageEdges = track(new THREE.EdgesGeometry(gwCageGeo));
+    const gwGlassBladeGeo = track(new THREE.BoxGeometry(0.28, 0.24, 0.04));
 
     GATEWAY_DEFS.forEach((def) => {
       const anchor = new THREE.Group();
       anchor.position.set(...def.pos);
 
-      const gwMetalMat = track(
-        new THREE.MeshStandardMaterial({ color: palette.champagne, metalness: 0.9, roughness: 0.18 })
-      );
       const gwAccentMat = track(
         new THREE.MeshStandardMaterial({
-          color: palette.ivory,
+          color: palette.ivoryWarm,
           emissive: palette.tealBright,
           emissiveIntensity: 0.4,
-          metalness: 0.85,
+          metalness: 0.86,
           roughness: 0.16,
         })
       );
       const gwGlassMat = track(
         new THREE.MeshPhysicalMaterial({
-          color: palette.glassTint,
+          color: palette.navyDark,
           metalness: 0.12,
-          roughness: 0.1,
-          transmission: 0.65,
+          roughness: 0.08,
+          transmission: 0.68,
           ior: 1.5,
           clearcoat: 1.0,
           transparent: true,
-          opacity: 0.85,
+          opacity: 0.78,
         })
       );
 
-      const spindle = new THREE.Mesh(gwSpindleGeo, gwMetalMat);
+      const spindle = new THREE.Mesh(gwSpindleGeo, archDarkNavyMat);
       spindle.castShadow = true;
-      const sleeve = new THREE.Mesh(gwGlassGeo, gwGlassMat);
-      const stator1 = new THREE.Mesh(gwRing1Geo, gwAccentMat);
-      stator1.rotation.x = Math.PI / 2;
-      const stator2 = new THREE.Mesh(gwRing2Geo, gwMetalMat);
-      stator2.rotation.y = Math.PI / 4;
+      const sleeveCore = new THREE.Mesh(track(new THREE.BoxGeometry(0.2, 0.26, 0.2)), gwGlassMat);
+      const glassBladeA = new THREE.Mesh(gwGlassBladeGeo, archBurgundyGlassMat);
+      const glassBladeB = new THREE.Mesh(gwGlassBladeGeo, archAquaGlassMat);
+      glassBladeB.rotation.y = Math.PI / 2;
+      const bracketCage = new THREE.LineSegments(gwCageEdges, track(new THREE.LineBasicMaterial({ color: palette.ivoryWarm, transparent: true, opacity: 0.72 })));
+      const crownTrim = new THREE.Mesh(track(new THREE.BoxGeometry(0.24, 0.025, 0.24)), gwAccentMat);
+      crownTrim.position.y = 0.28;
+
       const hitMesh = new THREE.Mesh(flowHitGeo, invisibleHitMat);
       hitMesh.userData.interactiveObj = {
         id: def.id,
@@ -1389,14 +1724,12 @@ export default function InteractiveQuantCore() {
       };
       interactiveMeshes.push(hitMesh);
 
-      const tether = new THREE.Line(
-        track(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, -0.25, 0), new THREE.Vector3(0, -1.45 - def.pos[1], 0)])),
-        track(new THREE.LineBasicMaterial({ color: palette.champagne, transparent: true, opacity: 0.28 }))
-      );
+      const pylonSupport = new THREE.Mesh(track(new THREE.BoxGeometry(0.045, Math.abs(-1.45 - def.pos[1]), 0.045)), archDarkNavyMat);
+      pylonSupport.position.y = (-1.45 - def.pos[1]) * 0.5 - 0.14;
 
-      anchor.add(spindle, sleeve, stator1, stator2, hitMesh, tether);
+      anchor.add(spindle, sleeveCore, glassBladeA, glassBladeB, bracketCage, crownTrim, hitMesh, pylonSupport);
       midDepthGroup.add(anchor);
-      gateways.push({ def, anchor, sleeve, stator1, stator2, gwAccentMat, basePos: [...def.pos] });
+      gateways.push({ def, anchor, sleeve: sleeveCore, stator1: glassBladeA, stator2: glassBladeB, crownTrim, gwAccentMat, basePos: [...def.pos] });
     });
 
     // Interconnected Execution Routing Conduits linking Flow Nodes <-> Gateways
@@ -1465,15 +1798,14 @@ export default function InteractiveQuantCore() {
     let prevProbeZ = null;
     let trailCooldown = 0;
     let pointerInside = false;
-    let hoveredObjId = null;
-    let hoveredCandleId = null;
-    let clickedCandleId = null;
+    const hoveredObjId = null;
+    const hoveredCandleId = null;
+    const clickedCandleId = null;
 
     const syncCursor = () => {
-      if (camState.dragging) container.style.cursor = 'grabbing';
-      else if (hoveredObjId !== null || hoveredCandleId !== null) container.style.cursor = 'pointer';
-      else container.style.cursor = 'grab';
+      container.style.cursor = 'default';
     };
+    syncCursor();
 
     const spawnRipple = (wx, wz, strength = 1.0) => {
       const rp = rippleState[rippleHead];
@@ -1510,54 +1842,11 @@ export default function InteractiveQuantCore() {
       syncCursor();
     };
 
-    let currentHoveredData = null;
-
     const handlePointerUp = () => {
       if (camState.dragging && camState.movedDist < 6) {
         raycaster.setFromCamera(pointerNDC, camera);
         if (raycaster.ray.intersectPlane(fluidPlane, probeHit)) {
-          spawnRipple(probeHit.x, probeHit.z, 1.2);
-        }
-
-        if (hoveredObjId !== null && currentHoveredData) {
-          const same = activeObjectRef.current?.id === currentHoveredData.id;
-          if (same) {
-            activeObjectRef.current = null;
-            setActiveCard(null);
-          } else {
-            const fp = currentHoveredData.getFocusPos ? currentHoveredData.getFocusPos() : currentHoveredData.focusPos;
-            const nextActive = { ...currentHoveredData, focusPos: fp };
-            activeObjectRef.current = nextActive;
-            setActiveCard(nextActive);
-            if (currentHoveredData.kind === 'gateway') burstEnergyRef.current = 2.4;
-          }
-          clickedCandleId = null;
-        } else if (hoveredCandleId !== null) {
-          const meta = candleMeta[hoveredCandleId];
-          const pos = candlePositions[hoveredCandleId];
-          if (clickedCandleId === hoveredCandleId) {
-            clickedCandleId = null;
-            activeObjectRef.current = null;
-            setActiveCard(null);
-          } else {
-            clickedCandleId = hoveredCandleId;
-            const nextBar = {
-              id: meta.id,
-              kind: 'candle',
-              system: 'Price Action',
-              code: meta.code,
-              title: meta.regime,
-              metric: meta.isBull ? 'Bullish Expansion' : 'Bearish Distribution',
-              detail: `${meta.tierName} • Coupled dynamically to underlying fluid liquidity swell.`,
-              focusPos: [pos.x, pos.y, pos.z],
-            };
-            activeObjectRef.current = nextBar;
-            setActiveCard(nextBar);
-          }
-        } else {
-          clickedCandleId = null;
-          activeObjectRef.current = null;
-          setActiveCard(null);
+          spawnRipple(probeHit.x, probeHit.z, 1.35);
         }
       }
       camState.dragging = false;
@@ -1569,9 +1858,6 @@ export default function InteractiveQuantCore() {
       camState.dragging = false;
       prevProbeX = null;
       prevProbeZ = null;
-      hoveredObjId = null;
-      hoveredCandleId = null;
-      currentHoveredData = null;
       syncCursor();
     };
 
@@ -1613,6 +1899,8 @@ export default function InteractiveQuantCore() {
     let rafId = 0;
     let lastTs = performance.now();
     let elapsed = 0;
+    let lastAutoWaveTs = 0;
+    let autoWaveTurn = 0;
 
     const tierOffsets = [];
     let accOffset = 0;
@@ -1637,13 +1925,8 @@ export default function InteractiveQuantCore() {
       bgDepthGroup.position.x = -smoothPointer.x * 0.42;
       bgDepthGroup.position.y = -smoothPointer.y * 0.16;
 
-      const act = activeObjectRef.current;
-      const baseCfg = act?.focusPos
-        ? {
-            camPos: [act.focusPos[0] + 0.8, act.focusPos[1] + 2.1, act.focusPos[2] + 6.0],
-            lookAt: act.focusPos,
-          }
-        : DEFAULT_CAMERA;
+      const act = null;
+      const baseCfg = DEFAULT_CAMERA;
 
       tmpPos.set(
         baseCfg.camPos[0] + smoothPointer.x * 1.95 - Math.sin(camState.dragYaw) * 4.2,
@@ -1720,21 +2003,58 @@ export default function InteractiveQuantCore() {
         rb.mat.uniforms.uTime.value = elapsed;
       });
 
-      // Animate SYSTEM A: Decapped 3D QFP Microprocessor Chips
+      // Autonomous propagating pressure waves from Matching Engine & Liquidity Pools
+      if (elapsed - lastAutoWaveTs > 3.4) {
+        lastAutoWaveTs = elapsed;
+        const waveOrigins = [
+          [ORDER_FLOW_DEFS[2].pos[0], ORDER_FLOW_DEFS[2].pos[2]],
+          [LIQUIDITY_POOL_DEFS[0].pos[0], LIQUIDITY_POOL_DEFS[0].pos[2]],
+          [LIQUIDITY_POOL_DEFS[1].pos[0], LIQUIDITY_POOL_DEFS[1].pos[2]],
+        ];
+        const [wx, wz] = waveOrigins[autoWaveTurn % waveOrigins.length];
+        autoWaveTurn++;
+        spawnRipple(wx, wz, 0.72);
+      }
+
+      // Compute Institutional Buy/Sell Dominance driving candlesticks & shutters progressively
+      let flowInteractBias = 0;
+      if (hoveredObjId === 'flow-buy' || act?.id === 'flow-buy' || hoveredObjId === 'pool-bid' || act?.id === 'pool-bid') {
+        flowInteractBias = 0.65;
+      } else if (hoveredObjId === 'flow-sell' || act?.id === 'flow-sell' || hoveredObjId === 'pool-ask' || act?.id === 'pool-ask') {
+        flowInteractBias = -0.65;
+      }
+      const dominance = Math.max(-1, Math.min(1, Math.sin(elapsed * 0.44) * 0.58 + Math.cos(elapsed * 0.25) * 0.42 + flowInteractBias));
+
+      // Horizon Architectural Glass Fins & Curved System Ribbons
+      horizonFins.forEach((hf) => {
+        hf.group.position.y = hf.baseY + Math.sin(elapsed * 0.55 + hf.phase) * 0.06;
+      });
+      decoRibbons.forEach((dr) => {
+        dr.mat.emissiveIntensity = 0.14 + totalFluidEnergy * 0.16 + Math.abs(dominance) * 0.1;
+      });
+
+      // Animate SYSTEM A: Decapped 3D QFP Microprocessor Chips + Layered Depth Strata
       liquidityPools.forEach((pool) => {
         const f = evaluateFluidHeightCPU(pool.def.pos[0], pool.def.pos[2], elapsed, trailState, rippleState);
         const isHov = hoveredObjId === pool.def.id;
         const isAct = act?.id === pool.def.id;
+        const isBid = pool.def.side === 'bid';
+        const sideDom = isBid ? Math.max(0, dominance) : Math.max(0, -dominance);
         pool.group.position.y = pool.def.pos[1] + f.h * 0.42;
         pool.group.rotation.x = f.shearZ * 0.35;
         pool.group.rotation.z = -f.shearX * 0.35;
         pool.group.scale.setScalar(isAct ? 1.14 : isHov ? 1.07 : 1.0 + f.energy * 0.1);
         pool.glassMat.emissiveIntensity = isAct ? 0.45 : isHov ? 0.28 : 0.1;
-        pool.cavityMat.emissiveIntensity = isAct ? 0.55 : isHov ? 0.38 : 0.2 + f.energy * 0.25;
+        pool.cavityMat.emissiveIntensity = isAct ? 0.55 : isHov ? 0.38 : 0.2 + f.energy * 0.25 + sideDom * 0.18;
         pool.traceMat.emissiveIntensity = isAct ? 0.65 : isHov ? 0.42 : 0.2 + f.energy * 0.22;
+        pool.depthPlates.forEach((dp) => {
+          const expand = isAct ? 1.24 : isHov ? 1.14 : 1.0 + sideDom * 0.16 + f.energy * 0.1;
+          dp.mesh.position.y = dp.baseY * expand + Math.sin(elapsed * 1.4 + dp.tier * 0.9) * 0.015;
+          dp.mat.emissiveIntensity = isAct ? 0.62 : isHov ? 0.44 : 0.16 + sideDom * 0.22;
+        });
       });
 
-      // Animate Candlesticks (Preserved OHLC Structure)
+      // Animate Candlesticks (Preserved OHLC Structure + Progressive Buying/Selling Dominance)
       for (let tierIdx = 0; tierIdx < tierMeshes.length; tierIdx++) {
         const tm = tierMeshes[tierIdx];
         const tier = tm.tier;
@@ -1752,11 +2072,12 @@ export default function InteractiveQuantCore() {
           const swing = Math.cos(u * 11.4 + elapsed * 0.25 + tierIdx * 0.7) * 0.32;
           const breakout = Math.pow(Math.max(0, Math.sin(u * 3.8 - elapsed * 0.19 + tierIdx * 0.9)), 2.2) * 0.92;
           const noiseCandle = Math.sin(i * 12.9898 + tierIdx * 78.233) * 0.18;
+          const domWaveShift = dominance * (0.2 + 0.14 * Math.sin(u * 4.5 + tierIdx));
 
-          const basePrice = tier.baseY + (macroTrend + swing + breakout + noiseCandle) * tier.hMult + fluidLift;
+          const basePrice = tier.baseY + (macroTrend + swing + breakout + noiseCandle) * tier.hMult + fluidLift + domWaveShift * 0.35;
           const barSeed = Math.sin(i * 4.31 + elapsed * 0.26 + tierIdx * 2.1);
           const impulse = Math.cos(i * 2.17 - elapsed * 0.31 + tierIdx);
-          const delta = (barSeed * 0.42 + impulse * 0.34) * tier.hMult;
+          const delta = (barSeed * 0.42 + impulse * 0.34 + domWaveShift) * tier.hMult;
 
           const openY = basePrice - delta * 0.5;
           const closeY = basePrice + delta * 0.5;
@@ -1847,30 +2168,53 @@ export default function InteractiveQuantCore() {
       resistanceRail.position.y = 1.85 + Math.sin(elapsed * 0.3) * 0.05;
       supportRail.position.y = -0.3 + Math.cos(elapsed * 0.3) * 0.05;
 
-      // Animate SYSTEM B: Order Flow Gyroscopic Nodes & Buy/Sell Directional Conduits
+      // Animate SYSTEM B: Order Flow Units, Central Matching Engine & Transparent Conduits with Light Trails
       flowNodes.forEach((fn) => {
         const bf = evaluateFluidHeightCPU(fn.basePos[0], fn.basePos[2], elapsed, trailState, rippleState);
         fn.anchor.position.y = fn.basePos[1] + bf.h * 0.32;
         const isHov = hoveredObjId === fn.def.id;
         const isAct = act?.id === fn.def.id;
-        const targetS = isAct ? 1.4 : isHov ? 1.28 : 1.0 + bf.energy * 0.15;
-        fn.disc.scale.lerp(tmpVec.set(targetS, targetS, targetS), 0.12);
-        fn.g1.rotation.z += dt * (isAct || isHov ? 1.8 : 0.5 + bf.energy * 0.6);
-        fn.g2.rotation.x += dt * (isAct || isHov ? 1.5 : 0.4 + bf.energy * 0.5);
+        const targetS = isAct ? 1.32 : isHov ? 1.22 : 1.0 + bf.energy * 0.14;
+        fn.crystalPrism.scale.lerp(tmpVec.set(targetS, targetS, targetS), 0.12);
+        fn.yokeBar.rotation.y += dt * (isAct || isHov ? 1.6 : 0.42 + bf.energy * 0.5);
+        fn.coreCrystal.rotation.y -= dt * (isAct || isHov ? 2.1 : 0.75);
         fn.coreMat.emissiveIntensity = isAct ? 1.25 : isHov ? 0.95 : 0.45 + bf.energy * 0.35;
       });
 
+      if (matchingEngine) {
+        const ef = evaluateFluidHeightCPU(matchingEngine.basePos[0], matchingEngine.basePos[2], elapsed, trailState, rippleState);
+        const isHovEq = hoveredObjId === matchingEngine.def.id;
+        const isActEq = act?.id === matchingEngine.def.id;
+        matchingEngine.anchor.position.y = matchingEngine.basePos[1] + ef.h * 0.24;
+        const stroke = 0.065 + Math.abs(Math.sin(elapsed * 2.1)) * 0.055;
+        matchingEngine.bidBlade.position.x = -(0.16 + stroke * (1 - dominance * 0.35));
+        matchingEngine.askBlade.position.x = 0.16 + stroke * (1 + dominance * 0.35);
+        matchingEngine.shuttlePiston.position.y = Math.sin(elapsed * 3.4) * 0.085;
+        matchingEngine.enginePrism.scale.setScalar(isActEq ? 1.24 : isHovEq ? 1.14 : 1.0 + ef.energy * 0.1);
+        matchingEngine.coreMat.emissiveIntensity = isActEq ? 1.35 : isHovEq ? 1.05 : 0.55 + Math.abs(dominance) * 0.35;
+      }
+
       const activeFlowBias = act?.kind === 'flow' ? (act.id === 'flow-buy' ? 'buy' : act.id === 'flow-sell' ? 'sell' : 'all') : null;
       streamConduits.forEach((sc) => {
-        const boost = activeFlowBias === 'all' || activeFlowBias === sc.bias ? 2.1 : 1.0 + Math.min(0.8, totalFluidEnergy * 0.15);
+        const domSpeed = sc.bias === 'buy' ? 1.0 + Math.max(0, dominance) * 0.55 : 1.0 + Math.max(0, -dominance) * 0.55;
+        const boost = (activeFlowBias === 'all' || activeFlowBias === sc.bias ? 2.1 : 1.0 + Math.min(0.8, totalFluidEnergy * 0.15)) * domSpeed;
         sc.t = (sc.t + sc.speed * boost * dt) % 1;
         sc.curve.getPointAt(sc.t, sc.mesh.position);
         const tangent = sc.curve.getTangentAt(sc.t, tmpVec);
         sc.mesh.lookAt(sc.mesh.position.clone().add(tangent));
-        sc.tubeMat.emissiveIntensity = activeFlowBias === sc.bias ? 0.85 : 0.25;
+
+        const t1 = (sc.t - 0.032 + 1) % 1;
+        sc.curve.getPointAt(t1, sc.trail1.position);
+        sc.trail1.lookAt(sc.trail1.position.clone().add(sc.curve.getTangentAt(t1, tmpVec)));
+
+        const t2 = (sc.t - 0.064 + 1) % 1;
+        sc.curve.getPointAt(t2, sc.trail2.position);
+        sc.trail2.lookAt(sc.trail2.position.clone().add(sc.curve.getTangentAt(t2, tmpVec)));
+
+        sc.tubeMat.emissiveIntensity = activeFlowBias === sc.bias ? 0.95 : 0.32 + domSpeed * 0.15;
       });
 
-      // Animate SYSTEM E: Execution Routing Gateways & Transaction Bursts
+      // Animate SYSTEM E: Architectural Execution Gateways & Transaction Bursts
       burstEnergyRef.current = Math.max(0, burstEnergyRef.current - dt * 0.9);
       const gwSpeedMult = 1.0 + burstEnergyRef.current + (act?.kind === 'gateway' ? 1.4 : 0);
       gateways.forEach((gw) => {
@@ -1878,9 +2222,10 @@ export default function InteractiveQuantCore() {
         gw.anchor.position.y = gw.basePos[1] + bf.h * 0.28;
         const isHov = hoveredObjId === gw.def.id;
         const isAct = act?.id === gw.def.id;
-        gw.stator1.rotation.z += dt * 0.7 * gwSpeedMult;
-        gw.stator2.rotation.x += dt * 0.55 * gwSpeedMult;
-        gw.sleeve.scale.lerp(tmpVec.set(isAct ? 1.3 : isHov ? 1.2 : 1.0, 1, isAct ? 1.3 : isHov ? 1.2 : 1.0), 0.12);
+        gw.stator1.rotation.y += dt * 0.45 * gwSpeedMult;
+        gw.stator2.rotation.y -= dt * 0.38 * gwSpeedMult;
+        gw.crownTrim.position.y = 0.28 + Math.sin(elapsed * 2.2) * 0.025;
+        gw.sleeve.scale.lerp(tmpVec.set(isAct ? 1.28 : isHov ? 1.18 : 1.0, 1, isAct ? 1.28 : isHov ? 1.18 : 1.0), 0.12);
         gw.gwAccentMat.emissiveIntensity = isAct ? 1.2 : isHov ? 0.85 : 0.4 + burstEnergyRef.current * 0.35;
       });
 
@@ -1889,37 +2234,7 @@ export default function InteractiveQuantCore() {
         ep.t = (ep.t + ep.speed * energyBoost * dt) % 1;
         ep.curve.getPointAt(ep.t, ep.mesh.position);
       }
-      execRouteMat.opacity += ((energyBoost > 1.35 || act?.kind === 'gateway' ? 0.78 : 0.4) - execRouteMat.opacity) * 0.08;
-
-      // -----------------------------------------------------------------------
-      // UNIFIED PROXIMITY / HOVER RAYCASTING ACROSS ALL 6 TRADING SYSTEMS
-      // -----------------------------------------------------------------------
-      let nextObjData = null;
-      let nextCandleId = null;
-
-      if (pointerInside && !camState.dragging) {
-        raycaster.setFromCamera(pointerNDC, camera);
-        const objHits = raycaster.intersectObjects(interactiveMeshes, false);
-        if (objHits.length > 0 && objHits[0].object.userData.interactiveObj) {
-          nextObjData = objHits[0].object.userData.interactiveObj;
-        } else {
-          const barHits = raycaster.intersectObjects(tierMeshes.map((tm) => tm.hitProxy), false);
-          if (barHits.length > 0 && barHits[0].instanceId !== undefined) {
-            const tierIdx = tierMeshes.findIndex((tm) => tm.hitProxy === barHits[0].object);
-            if (tierIdx !== -1) {
-              nextCandleId = tierOffsets[tierIdx] + barHits[0].instanceId;
-            }
-          }
-        }
-      }
-
-      const nextObjId = nextObjData ? nextObjData.id : null;
-      if (nextObjId !== hoveredObjId || nextCandleId !== hoveredCandleId) {
-        hoveredObjId = nextObjId;
-        hoveredCandleId = nextCandleId;
-        currentHoveredData = nextObjData;
-        syncCursor();
-      }
+      execRouteMat.opacity += ((energyBoost > 1.35 ? 0.78 : 0.4) - execRouteMat.opacity) * 0.08;
 
       renderer.render(scene, camera);
     };
@@ -1976,38 +2291,6 @@ export default function InteractiveQuantCore() {
         }}
       />
 
-      {/* Pinned Inspection Readout (only visible after clicking an object) */}
-      {activeCard && !webglError && (
-        <div className="hidden sm:block absolute top-24 lg:top-[205px] right-4 sm:right-8 z-30">
-          <div className="glass-card px-3.5 py-2.5 rounded-xl border border-[#008C86]/60 shadow-2xl max-w-[250px]">
-            <div className="flex items-start justify-between gap-2">
-              <div className="text-[10px] font-mono uppercase tracking-wider text-[#2DD4BF]">
-                {activeCard.code} // {activeCard.system}
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  activeObjectRef.current = null;
-                  setActiveCard(null);
-                }}
-                aria-label="Close readout"
-                className="p-0.5 rounded hover:bg-white/10 text-slate-300 cursor-pointer"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            </div>
-            <div className="text-xs font-bold text-[#FFF0DC] font-heading mt-0.5">
-              {activeCard.title}
-            </div>
-            <div className="text-[10px] font-mono text-slate-200/90 mt-0.5">
-              {activeCard.metric}
-            </div>
-            <p className="text-[10px] text-slate-300 leading-relaxed mt-1.5 pt-1.5 border-t border-white/10">
-              {activeCard.detail}
-            </p>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

@@ -20,7 +20,6 @@ import {
 export default function AlgoTradingPage({ navigate }) {
   const [capital, setCapital] = useState(10000);
   const [riskTier, setRiskTier] = useState('moderate'); // conservative, moderate, prime
-  const [selectedStrategy, setSelectedStrategy] = useState('PulseMomentum');
 
   const handleNav = (path) => {
     navigate(path);
@@ -61,70 +60,13 @@ export default function AlgoTradingPage({ navigate }) {
 
   const sim = calculateSim();
 
-  const strategies = [
-    {
-      name: 'PulseStart',
-      badge: 'Conservative / Entry Level',
-      desc: 'Entry-level algorithmic trading package designed for beginners with conservative risk profiles.',
-      target: 'Beginner & Capital Preservation',
-      riskProfile: 'Low Risk (0.25% - 0.5% per trade)',
-      features: [
-        'Low-risk quantitative strategies',
-        'Weekly performance & equity reports',
-        '24/7 server & system monitoring',
-        'Dedicated technical onboarding support',
-        'Hard daily drawdown guardrails (2% cap)',
-        'Major Forex pairs (EURUSD, GBPUSD)'
-      ],
-      color: 'from-cyan-500/10 to-transparent',
-      border: 'border-cyan-500/30',
-      tagColor: 'text-cyan-300 bg-cyan-500/10 border border-cyan-500/20'
-    },
-    {
-      name: 'PulseMomentum',
-      badge: 'Most Popular / Growth & Balance',
-      desc: 'Intermediate trading systems balancing aggressive growth potential with disciplined institutional risk management.',
-      target: 'Funded Challenge & Growing Accounts',
-      riskProfile: 'Balanced (0.75% - 1.0% per trade)',
-      features: [
-        'Multi-asset diversification (FX + Indices)',
-        'Dynamic volatility-based position sizing',
-        'Real-time web analytics & trade logging',
-        'Priority Slack & WhatsApp support channel',
-        'Smart Money Concepts (SMC) order-flow engine',
-        'Automated breakeven & trailing stop algorithms'
-      ],
-      color: 'from-[#FF6B00]/15 to-transparent',
-      border: 'border-[#FF6B00]/45 shadow-lg shadow-[#FF6B00]/10',
-      tagColor: 'text-[#FF9D42] bg-[#FF6B00]/15 border border-[#FF6B00]/30'
-    },
-    {
-      name: 'PulsePrime',
-      badge: 'Institutional / Maximum Alpha',
-      desc: 'Premium institutional-grade strategies for sophisticated investors and proprietary capital seeking maximum returns.',
-      target: 'High Net-Worth & Prop Desks',
-      riskProfile: 'Dynamic Alpha (1.0% - 2.0% per trade)',
-      features: [
-        'Advanced SMC / ICT liquidity algorithms',
-        'Custom EA development & bespoke tuning',
-        'Dedicated fund infrastructure & MQL5 API',
-        'VIP direct access to founder & lead engineer',
-        'XAUUSD Gold Engine (Aurivex v3.2)',
-        'Multi-broker latency arbitrage mitigation'
-      ],
-      color: 'from-amber-500/10 to-transparent',
-      border: 'border-amber-500/30',
-      tagColor: 'text-amber-300 bg-amber-500/10 border border-amber-500/20'
-    }
-  ];
-
   return (
     <div className="relative pt-24 pb-24 bg-[#07090e] text-[#F8FAFC]">
       {/* Hero Section */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-16 relative z-10">
         <div className="text-center max-w-4xl mx-auto">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#FF6B00]/10 border border-[#FF6B00]/30 text-[#FF9D42] font-mono text-xs mb-6">
-            <Cpu className="w-3.5 h-3.5 text-[#FF6B00]" />
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#93404A]/10 border border-[#93404A]/30 text-[#82313B] font-mono text-xs mb-6">
+            <Cpu className="w-3.5 h-3.5 text-[#93404A]" />
             <span>MQL5 EA DEVELOPMENT • QUANTITATIVE STRATEGY AUTOMATION</span>
           </div>
 
@@ -143,7 +85,7 @@ export default function AlgoTradingPage({ navigate }) {
               className="btn-orange-glow px-8 py-4 rounded-xl font-mono text-xs font-bold uppercase tracking-widest flex items-center gap-3 transition-all"
             >
               <span>Book Discovery Protocol</span>
-              <ArrowRight className="w-4 h-4 text-[#050505]" />
+              <ArrowRight className="w-4 h-4 text-white" />
             </button>
           </div>
         </div>
@@ -151,8 +93,8 @@ export default function AlgoTradingPage({ navigate }) {
         {/* Who this is for & What We Build 2-Col Grid */}
         <div className="mt-20 grid grid-cols-1 lg:grid-cols-2 gap-8">
           {/* Box 1: Who This Is For */}
-          <div className="glass-card p-8 sm:p-10 border-l-4 border-l-[#FF6B00]">
-            <div className="text-xs font-mono tracking-widest text-[#FF9D42] uppercase mb-3">
+          <div className="glass-card p-8 sm:p-10 border-l-4 border-l-[#93404A]">
+            <div className="text-xs font-mono tracking-widest text-[#82313B] uppercase mb-3">
               TARGET AUDIENCE
             </div>
             <h3 className="font-heading text-2xl font-bold text-[#F5F5F0] mb-6">
@@ -160,19 +102,19 @@ export default function AlgoTradingPage({ navigate }) {
             </h3>
             <ul className="space-y-4 text-sm text-[#A3A3A3]">
               <li className="flex items-start gap-3">
-                <CheckCircle className="w-5 h-5 text-[#FF6B00] shrink-0 mt-0.5" />
+                <CheckCircle className="w-5 h-5 text-[#93404A] shrink-0 mt-0.5" />
                 <span>
                   <strong className="text-[#F5F5F0]">Disciplined Execution:</strong> Traders who want algorithmic execution without emotional subjectivity or revenge trading.
                 </span>
               </li>
               <li className="flex items-start gap-3">
-                <CheckCircle className="w-5 h-5 text-[#FF6B00] shrink-0 mt-0.5" />
+                <CheckCircle className="w-5 h-5 text-[#93404A] shrink-0 mt-0.5" />
                 <span>
                   <strong className="text-[#F5F5F0]">Funded Challenge Accounts:</strong> Prop desk teams needing strict drawdown protection and zero rule-break automation.
                 </span>
               </li>
               <li className="flex items-start gap-3">
-                <CheckCircle className="w-5 h-5 text-[#FF6B00] shrink-0 mt-0.5" />
+                <CheckCircle className="w-5 h-5 text-[#93404A] shrink-0 mt-0.5" />
                 <span>
                   <strong className="text-[#F5F5F0]">Risk Control & Reporting:</strong> Capital allocators needing institutional-grade stop-loss governance and automated daily reporting.
                 </span>
@@ -220,7 +162,7 @@ export default function AlgoTradingPage({ navigate }) {
 
       {/* Interactive Live Performance Simulator */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 relative z-10">
-        <div className="glass-card p-8 sm:p-12 border border-[#FF6B00]/30 relative overflow-hidden bg-[#111111]">
+        <div className="glass-card p-8 sm:p-12 border border-[#93404A]/30 relative overflow-hidden">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8 mb-10 pb-8 border-b border-white/10">
             <div>
               <div className="cyber-badge-gold inline-block mb-3">INTERACTIVE ENGINE</div>
@@ -237,10 +179,10 @@ export default function AlgoTradingPage({ navigate }) {
                 <button
                   key={tier}
                   onClick={() => setRiskTier(tier)}
-                  className={`px-3 py-1.5 rounded-lg uppercase tracking-wider font-semibold transition-all ${
+                  className={`inset-nav-tab px-3 py-1.5 rounded-lg uppercase tracking-wider font-semibold ${
                     riskTier === tier
-                      ? 'bg-[#FF6B00] text-[#050505] shadow-lg shadow-[#FF6B00]/30'
-                      : 'bg-white/5 text-[#A3A3A3] hover:text-[#F5F5F0]'
+                      ? 'bg-[#93404A] text-white inset-pill-active'
+                      : 'bg-white/15 text-[#A3A3A3] hover:text-[#F5F5F0]'
                   }`}
                 >
                   {tier}
@@ -256,8 +198,8 @@ export default function AlgoTradingPage({ navigate }) {
                 <div className="flex flex-wrap justify-between items-center gap-2 mb-2 font-mono">
                   <span className="text-xs text-[#A3A3A3] uppercase tracking-wider">Allocated Trading Capital:</span>
                   {/* Custom integer input box */}
-                  <div className="flex items-center gap-1.5 bg-[#090c13] border border-white/10 hover:border-[#FF6B00]/50 rounded-lg px-2.5 py-1 focus-within:border-[#FF6B00] transition-colors">
-                    <span className="text-xs font-mono text-[#FF9D42] font-bold">$</span>
+                  <div className="inset-field flex items-center gap-1.5 border rounded-lg px-2.5 py-1">
+                    <span className="text-xs font-mono text-[#82313B] font-bold">$</span>
                     <input
                       type="number"
                       min="1000"
@@ -281,7 +223,7 @@ export default function AlgoTradingPage({ navigate }) {
                   step="1000"
                   value={Math.min(100000, Math.max(2000, capital || 2000))}
                   onChange={(e) => setCapital(Number(e.target.value))}
-                  className="w-full h-2 bg-stone-900 rounded-lg appearance-none cursor-pointer accent-[#FF6B00]"
+                  className="w-full h-2 bg-stone-900 rounded-lg appearance-none cursor-pointer accent-[#93404A]"
                 />
                 <div className="flex justify-between text-[11px] text-stone-500 font-mono mt-1">
                   <span>$2,000 (Min)</span>
@@ -299,7 +241,7 @@ export default function AlgoTradingPage({ navigate }) {
                       onClick={() => setCapital(preset)}
                       className={`px-2 py-0.5 rounded text-[10px] font-mono transition-all cursor-pointer ${
                         capital === preset
-                          ? 'bg-[#FF6B00]/20 text-[#FF9D42] border border-[#FF6B00]/40 font-bold'
+                          ? 'bg-[#93404A]/20 text-[#82313B] border border-[#93404A]/40 font-bold'
                           : 'bg-white/5 text-stone-400 hover:text-white hover:bg-white/10 border border-white/5'
                       }`}
                     >
@@ -310,7 +252,7 @@ export default function AlgoTradingPage({ navigate }) {
               </div>
 
               <div className="glass-card p-4 space-y-2 border border-white/5">
-                <div className="text-xs text-[#FF9D42] font-mono uppercase">Audit Verified Assumptions</div>
+                <div className="text-xs text-[#82313B] font-mono uppercase">Audit Verified Assumptions</div>
                 <div className="text-xs text-[#A3A3A3] leading-relaxed font-light">
                   Backtested across 2022–2026 market cycles including high-impact CPI, NFP, and rate hike announcements. Maximum slippage tolerance: 1.5 pips.
                 </div>
@@ -343,8 +285,8 @@ export default function AlgoTradingPage({ navigate }) {
                 <div className="text-[10px] text-emerald-300 mt-1">~{sim.monthlyReturn}% per month</div>
               </div>
 
-              <div className="glass-card p-4 border border-white/10 hover:border-[#FF6B00]/40 col-span-2">
-                <div className="text-[11px] text-[#FF9D42]">EST. 1-YEAR COMPOUNDED VALUE</div>
+              <div className="glass-card p-4 border border-white/10 hover:border-[#93404A]/40 col-span-2">
+                <div className="text-[11px] text-[#82313B]">EST. 1-YEAR COMPOUNDED VALUE</div>
                 <div className="text-2xl font-bold text-[#F8FAFC] mt-1">${sim.estimatedAnnual.toLocaleString()}</div>
                 <div className="text-[10px] text-slate-400 mt-1">*Past performance does not guarantee future results. See Risk Disclosure.</div>
               </div>
@@ -353,68 +295,8 @@ export default function AlgoTradingPage({ navigate }) {
         </div>
       </section>
 
-      {/* 3 Strategy Tiers Section */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 relative z-10">
-        <div className="text-center max-w-3xl mx-auto mb-16">
-          <div className="cyber-badge inline-block mb-3">PORTFOLIO TIERS</div>
-          <h2 className="font-heading text-3xl sm:text-5xl font-bold text-[#F5F5F0] tracking-tight">
-            Choose Your Strategy Architecture
-          </h2>
-          <p className="mt-4 text-[#A3A3A3] text-base font-light">
-            Tailored trading solutions for every investor profile — from conservative beginners to aggressive prop traders.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {strategies.map((pkg) => (
-            <div
-              key={pkg.name}
-              className={`glass-card p-8 flex flex-col justify-between relative group ${pkg.border}`}
-            >
-              <div>
-                <div className="flex items-center justify-between mb-4">
-                  <span className={`text-[11px] font-mono px-3 py-1 rounded-full font-semibold ${pkg.tagColor}`}>
-                    {pkg.badge}
-                  </span>
-                </div>
-
-                <h3 className="font-heading text-3xl font-extrabold text-[#F5F5F0] mb-2">
-                  {pkg.name}
-                </h3>
-                <p className="text-[#A3A3A3] text-xs leading-relaxed mb-6 font-light">
-                  {pkg.desc}
-                </p>
-
-                <div className="py-3 px-4 rounded-lg bg-white/5 border border-white/5 mb-6 font-mono text-xs">
-                  <div className="text-[#A3A3A3]">Risk Profile:</div>
-                  <div className="text-[#FFD166] font-semibold mt-0.5">{pkg.riskProfile}</div>
-                </div>
-
-                <div className="space-y-3 mb-8">
-                  <div className="text-xs font-mono text-[#A3A3A3] uppercase tracking-wider">Features Included:</div>
-                  {pkg.features.map((feat, i) => (
-                    <div key={i} className="flex items-start gap-2.5 text-xs text-[#A3A3A3]">
-                      <CheckCircle className="w-4 h-4 text-[#FF6B00] shrink-0 mt-0.5" />
-                      <span>{feat}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <button
-                onClick={() => handleNav('/contact')}
-                className="w-full py-3.5 rounded-xl glass-card hover:bg-[#FF6B00] hover:text-[#050505] border border-[#FF6B00]/40 text-[#FF9D42] font-mono text-xs uppercase tracking-wider font-semibold transition-all duration-200 flex items-center justify-center gap-2"
-              >
-                <span>Deploy {pkg.name}</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            </div>
-          ))}
-        </div>
-      </section>
-
       {/* 4 Pillars of Institutional Trust */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 relative z-10 border-t border-[#FF6B00]/15">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 relative z-10 border-t border-[#93404A]/15">
         <div className="text-center max-w-3xl mx-auto mb-16">
           <div className="cyber-badge inline-block mb-3">INSTITUTIONAL FOUNDATION</div>
           <h2 className="font-heading text-3xl sm:text-4xl font-bold text-[#F5F5F0]">
@@ -427,7 +309,7 @@ export default function AlgoTradingPage({ navigate }) {
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           <div className="glass-card p-6">
-            <div className="w-12 h-12 rounded-xl bg-[#FF6B00]/10 border border-[#FF6B00]/30 flex items-center justify-center text-[#FF6B00] mb-5">
+            <div className="w-12 h-12 rounded-xl bg-[#93404A]/10 border border-[#93404A]/30 flex items-center justify-center text-[#93404A] mb-5">
               <Zap className="w-6 h-6" />
             </div>
             <h4 className="font-heading font-bold text-[#F5F5F0] text-lg mb-2">
@@ -439,7 +321,7 @@ export default function AlgoTradingPage({ navigate }) {
           </div>
 
           <div className="glass-card p-6">
-            <div className="w-12 h-12 rounded-xl bg-[#FF9D42]/10 border border-[#FF9D42]/30 flex items-center justify-center text-[#FF9D42] mb-5">
+            <div className="w-12 h-12 rounded-xl bg-[#AD5E67]/15 border border-[#93404A]/30 flex items-center justify-center text-[#82313B] mb-5">
               <Shield className="w-6 h-6" />
             </div>
             <h4 className="font-heading font-bold text-[#F5F5F0] text-lg mb-2">
@@ -463,7 +345,7 @@ export default function AlgoTradingPage({ navigate }) {
           </div>
 
           <div className="glass-card p-6">
-            <div className="w-12 h-12 rounded-xl bg-[#FF6B00]/10 border border-[#FF6B00]/30 flex items-center justify-center text-[#FF6B00] mb-5">
+            <div className="w-12 h-12 rounded-xl bg-[#93404A]/10 border border-[#93404A]/30 flex items-center justify-center text-[#93404A] mb-5">
               <Lock className="w-6 h-6" />
             </div>
             <h4 className="font-heading font-bold text-[#F5F5F0] text-lg mb-2">
@@ -478,7 +360,7 @@ export default function AlgoTradingPage({ navigate }) {
 
       {/* 3-Step Process Callout */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 relative z-10">
-        <div className="glass-card p-8 sm:p-12 text-center max-w-4xl mx-auto border border-[#FF6B00]/30">
+        <div className="glass-card p-8 sm:p-12 text-center max-w-4xl mx-auto border border-[#93404A]/30">
           <h3 className="font-heading text-2xl sm:text-3xl font-bold text-[#F5F5F0] mb-4">
             Ready to deploy institutional algorithmic automation?
           </h3>
@@ -488,7 +370,7 @@ export default function AlgoTradingPage({ navigate }) {
           <div className="flex flex-wrap justify-center gap-4">
             <button
               onClick={() => handleNav('/contact')}
-              className="btn-orange-glow px-8 py-3.5 rounded-xl text-[#050505] font-bold text-xs font-mono uppercase tracking-wider"
+              className="btn-orange-glow px-8 py-3.5 rounded-xl text-white font-bold text-xs font-mono uppercase tracking-wider"
             >
               Get Started Today
             </button>

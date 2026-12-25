@@ -1,10 +1,20 @@
-import React, { useState, useEffect } from 'react';
-import { Menu, X, ArrowUpRight } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import { Menu, X, ArrowUpRight, ChevronDown } from 'lucide-react';
 import RSPLogo from './RSPLogo';
+
+const LEGAL_ITEMS = [
+  { code: '01', label: 'Privacy Policy', path: '/privacy-policy' },
+  { code: '02', label: 'Cookie Policy', path: '/cookie-policy' },
+  { code: '03', label: 'Terms & Conditions', path: '/terms-and-conditions' },
+  { code: '04', label: 'Risk Disclosure', path: '/risk-disclosure' },
+  { code: '05', label: 'Trading Disclaimer', path: '/trading-disclaimer' },
+];
 
 export default function Navbar({ currentPath, navigate }) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [legalOpen, setLegalOpen] = useState(false);
+  const legalMenuRef = useRef(null);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -16,6 +26,28 @@ export default function Navbar({ currentPath, navigate }) {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  useEffect(() => {
+    const handlePointerDown = (e) => {
+      if (legalMenuRef.current && !legalMenuRef.current.contains(e.target)) {
+        setLegalOpen(false);
+      }
+    };
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') setLegalOpen(false);
+    };
+    document.addEventListener('mousedown', handlePointerDown);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, []);
+
+  const normalizedPath = (currentPath || '/').toLowerCase().replace(/\/+$/, '') || '/';
+  const isLegalActive =
+    LEGAL_ITEMS.some((item) => item.path === normalizedPath) ||
+    normalizedPath === '/terms-of-service';
+
   const navItems = [
     { label: 'Algo Trading', path: '/algorithmic-trading-solutions' },
     { label: 'Contact', path: '/contact' },
@@ -24,6 +56,7 @@ export default function Navbar({ currentPath, navigate }) {
   const handleNav = (path) => {
     navigate(path);
     setMobileOpen(false);
+    setLegalOpen(false);
     window.scrollTo(0, 0);
   };
 
@@ -45,17 +78,88 @@ export default function Navbar({ currentPath, navigate }) {
         </button>
 
         {/* Desktop Nav Items: iOS-inspired Liquid Glass Capsule Bar */}
-        <div className="hidden lg:flex items-center gap-1 p-1 rounded-full liquid-tray">
-          {navItems.map((item) => {
-            const isActive = currentPath === item.path;
+        <div className="hidden lg:flex items-center gap-1 p-1 rounded-full liquid-tray relative">
+          {navItems.slice(0, 1).map((item) => {
+            const isActive = normalizedPath === item.path;
             return (
               <button
                 key={item.path}
                 onClick={() => handleNav(item.path)}
-                className={`relative px-4 py-1.5 rounded-full font-mono text-xs uppercase tracking-wider transition-all duration-200 ${
+                className={`inset-nav-tab relative px-4 py-1.5 rounded-full font-mono text-xs uppercase tracking-wider ${
                   isActive
-                    ? 'text-[#FF9D42] font-semibold bg-white/[0.08] border border-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]'
-                    : 'text-slate-300/80 hover:text-white hover:bg-white/[0.05] border border-transparent'
+                    ? 'text-[#82313B] font-semibold bg-white/30 border border-white/40 shadow-[inset_0_2px_5px_rgba(15,23,42,0.11),inset_0_-1px_0_rgba(255,255,255,0.82)]'
+                    : 'text-slate-300/80 hover:text-white hover:bg-white/20 hover:shadow-[inset_0_1.5px_4px_rgba(15,23,42,0.06),inset_0_-1px_0_rgba(255,255,255,0.55)] border border-transparent'
+                }`}
+              >
+                <span className="flex items-center gap-1.5">
+                  {item.label}
+                </span>
+              </button>
+            );
+          })}
+
+          {/* Legal & Policies Dropdown */}
+          <div ref={legalMenuRef} className="relative">
+            <button
+              type="button"
+              onClick={() => setLegalOpen((prev) => !prev)}
+              aria-expanded={legalOpen}
+              aria-haspopup="menu"
+              className={`inset-nav-tab relative px-4 py-1.5 rounded-full font-mono text-xs uppercase tracking-wider flex items-center gap-1.5 ${
+                isLegalActive || legalOpen
+                  ? 'text-[#82313B] font-semibold bg-white/30 border border-white/40 shadow-[inset_0_2px_5px_rgba(15,23,42,0.11),inset_0_-1px_0_rgba(255,255,255,0.82)]'
+                  : 'text-slate-300/80 hover:text-white hover:bg-white/20 hover:shadow-[inset_0_1.5px_4px_rgba(15,23,42,0.06),inset_0_-1px_0_rgba(255,255,255,0.55)] border border-transparent'
+              }`}
+            >
+              <span>Legal</span>
+              <ChevronDown
+                className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                  legalOpen ? 'rotate-180' : ''
+                }`}
+              />
+            </button>
+
+            {legalOpen && (
+              <div
+                role="menu"
+                className="absolute left-1/2 -translate-x-1/2 mt-2.5 w-60 rounded-xl bg-[#f8fafc]/95 backdrop-blur-md border border-slate-900/12 shadow-[inset_0_1.5px_4px_rgba(15,23,42,0.06),0_10px_28px_-12px_rgba(15,23,42,0.18)] p-1.5 z-50"
+              >
+                <div className="px-2.5 py-1.5 text-[10px] font-mono uppercase tracking-[0.14em] text-[#64748b] border-b border-slate-900/10 mb-1">
+                  Legal &amp; Policies
+                </div>
+                {LEGAL_ITEMS.map((item) => {
+                  const active = normalizedPath === item.path;
+                  return (
+                    <button
+                      key={item.path}
+                      type="button"
+                      role="menuitem"
+                      onClick={() => handleNav(item.path)}
+                      className={`w-full text-left px-2.5 py-2 rounded-lg text-xs font-mono flex items-center gap-2.5 transition-colors ${
+                        active
+                          ? 'bg-slate-900/[0.06] text-[#82313B] font-semibold border-l-2 border-l-[#93404A]'
+                          : 'text-[#334155] hover:bg-slate-900/[0.04] hover:text-[#101B35]'
+                      }`}
+                    >
+                      <span className="text-[10px] text-[#93404A] tabular-nums">{item.code}</span>
+                      <span>{item.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {navItems.slice(1).map((item) => {
+            const isActive = normalizedPath === item.path;
+            return (
+              <button
+                key={item.path}
+                onClick={() => handleNav(item.path)}
+                className={`inset-nav-tab relative px-4 py-1.5 rounded-full font-mono text-xs uppercase tracking-wider ${
+                  isActive
+                    ? 'text-[#82313B] font-semibold bg-white/30 border border-white/40 shadow-[inset_0_2px_5px_rgba(15,23,42,0.11),inset_0_-1px_0_rgba(255,255,255,0.82)]'
+                    : 'text-slate-300/80 hover:text-white hover:bg-white/20 hover:shadow-[inset_0_1.5px_4px_rgba(15,23,42,0.06),inset_0_-1px_0_rgba(255,255,255,0.55)] border border-transparent'
                 }`}
               >
                 <span className="flex items-center gap-1.5">
@@ -94,11 +198,25 @@ export default function Navbar({ currentPath, navigate }) {
             <button
               key={item.path}
               onClick={() => handleNav(item.path)}
-              className="block w-full text-left px-4 py-2.5 rounded-xl text-sm font-mono uppercase text-[#A3A3A3] hover:text-[#FF9D42] hover:bg-white/[0.06] transition-colors"
+              className="inset-nav-tab block w-full text-left px-4 py-2.5 rounded-xl text-sm font-mono uppercase text-[#A3A3A3] hover:text-[#82313B] hover:bg-white/25 hover:shadow-[inset_0_1.5px_4px_rgba(15,23,42,0.07)]"
             >
               {item.label}
             </button>
           ))}
+          <div className="pt-2 mt-2 border-t border-slate-900/10 space-y-1">
+            <div className="px-4 py-1 text-[10px] font-mono uppercase tracking-[0.14em] text-[#64748b]">
+              Legal &amp; Policies
+            </div>
+            {LEGAL_ITEMS.map((item) => (
+              <button
+                key={item.path}
+                onClick={() => handleNav(item.path)}
+                className="inset-nav-tab block w-full text-left px-4 py-2 rounded-xl text-xs font-mono text-[#475569] hover:text-[#82313B] hover:bg-white/25"
+              >
+                {item.code} — {item.label}
+              </button>
+            ))}
+          </div>
           <div className="pt-3">
             <button
               onClick={() => handleNav('/contact')}

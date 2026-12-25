@@ -2,14 +2,12 @@ import React, { useState } from 'react';
 import {
   Mail,
   Phone,
-  MapPin,
   Send,
   CheckCircle2,
   ArrowUpRight,
   Linkedin,
   Twitter,
-  Instagram,
-  Github
+  Instagram
 } from 'lucide-react';
 import { subscribeNewsletter } from '../utils/api';
 import RSPLogo from './RSPLogo';
@@ -47,22 +45,12 @@ export default function Footer({ navigate }) {
           {/* Col 1: Brand & Philosophy */}
           <div className="lg:col-span-2 space-y-4">
             <RSPLogo className="h-12 sm:h-14" />
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-cyan-400/25 bg-cyan-500/10 shadow-[inset_0_1px_0_rgba(186,230,253,0.2)] font-mono text-[10px] uppercase tracking-wider text-cyan-300">
+            <div className="cyber-badge-blue inline-flex items-center gap-2 px-3 py-1 rounded-full font-mono text-[10px] uppercase tracking-wider">
               A Daughter Company of Reverie Synaptic Pulse
             </div>
             <p className="text-slate-400 text-sm leading-relaxed max-w-sm font-light">
               Systems, Strategy, and Scale for the modern financial and technological landscape. Qypulse — the algorithmic trading software daughter company of Reverie Synaptic Pulse (RSP) — builds institutional trading systems, cloud infrastructure, and quantitative automation.
             </p>
-            <div className="pt-2 flex flex-col gap-2 font-mono text-xs text-slate-400">
-              <div className="flex items-center gap-2">
-                <MapPin className="w-4 h-4 text-[#FF6B00] shrink-0" />
-                <span>Headquarters: Erode, Tamil Nadu, India</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 inline-block ml-1 mr-1 live-dot-subtle" />
-                <span>Operating Hours: 24/5 Global Market Operations</span>
-              </div>
-            </div>
 
             {/* Official Social Media Channels */}
             <div className="pt-3 flex items-center gap-2.5">
@@ -97,18 +85,8 @@ export default function Footer({ navigate }) {
                 <Instagram className="w-4 h-4" />
               </a>
               <a
-                href="https://github.com/asj07"
-                target="_blank"
-                rel="noreferrer"
-                className="w-9 h-9 rounded-xl glass-card border border-white/10 flex items-center justify-center text-slate-400 hover:text-[#F8FAFC] hover:border-[#FF6B00]/40 transition-colors"
-                aria-label="GitHub"
-                title="GitHub"
-              >
-                <Github className="w-4 h-4" />
-              </a>
-              <a
                 href="mailto:admin@reveriesynapticpulse.com"
-                className="w-9 h-9 rounded-xl glass-card border border-white/10 flex items-center justify-center text-slate-400 hover:text-[#FF6B00] hover:border-[#FF6B00]/40 transition-colors"
+                className="w-9 h-9 rounded-xl glass-card border border-white/10 flex items-center justify-center text-slate-400 hover:text-[#93404A] hover:border-[#93404A]/40 transition-colors"
                 aria-label="Email"
                 title="Email admin@reveriesynapticpulse.com"
               >
@@ -126,43 +104,59 @@ export default function Footer({ navigate }) {
               <li>
                 <button
                   onClick={() => handleNav('/algorithmic-trading-solutions')}
-                  className="text-[#A3A3A3] hover:text-[#FF9D42] transition-colors flex items-center gap-1 group"
+                  className="text-[#A3A3A3] hover:text-[#82313B] transition-colors flex items-center gap-1 group"
                 >
                   <span>Algorithmic Trading</span>
-                  <ArrowUpRight className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity text-[#FF6B00]" />
+                  <ArrowUpRight className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity text-[#93404A]" />
                 </button>
               </li>
             </ul>
           </div>
 
-          {/* Col 3: Company & Governance */}
+          {/* Col 3: Legal & Policies */}
           <div>
             <h4 className="font-heading font-bold text-[#F5F5F0] text-sm uppercase tracking-wider mb-4">
-              Institutional
+              Legal
             </h4>
             <ul className="space-y-2.5 text-sm">
               <li>
                 <button
+                  onClick={() => handleNav('/privacy-policy')}
+                  className="text-[#A3A3A3] hover:text-[#82313B] transition-colors text-left"
+                >
+                  Privacy Policy
+                </button>
+              </li>
+              <li>
+                <button
+                  onClick={() => handleNav('/cookie-policy')}
+                  className="text-[#A3A3A3] hover:text-[#82313B] transition-colors text-left"
+                >
+                  Cookie Policy
+                </button>
+              </li>
+              <li>
+                <button
+                  onClick={() => handleNav('/terms-and-conditions')}
+                  className="text-[#A3A3A3] hover:text-[#82313B] transition-colors text-left"
+                >
+                  Terms &amp; Conditions
+                </button>
+              </li>
+              <li>
+                <button
                   onClick={() => handleNav('/risk-disclosure')}
-                  className="text-[#A3A3A3] hover:text-[#FF9D42] transition-colors"
+                  className="text-[#A3A3A3] hover:text-[#82313B] transition-colors text-left"
                 >
                   Risk Disclosure
                 </button>
               </li>
               <li>
                 <button
-                  onClick={() => handleNav('/privacy-policy')}
-                  className="text-[#A3A3A3] hover:text-[#FF9D42] transition-colors"
+                  onClick={() => handleNav('/trading-disclaimer')}
+                  className="text-[#A3A3A3] hover:text-[#82313B] transition-colors text-left"
                 >
-                  Privacy Protocols
-                </button>
-              </li>
-              <li>
-                <button
-                  onClick={() => handleNav('/terms-of-service')}
-                  className="text-[#A3A3A3] hover:text-[#FF9D42] transition-colors"
-                >
-                  Terms of Service
+                  Trading Disclaimer
                 </button>
               </li>
             </ul>
@@ -178,16 +172,16 @@ export default function Footer({ navigate }) {
                 href="mailto:admin@reveriesynapticpulse.com"
                 className="flex items-center gap-2 hover:text-[#F5F5F0] transition-colors font-mono text-xs"
               >
-                <Mail className="w-4 h-4 text-[#FF6B00]" />
+                <Mail className="w-4 h-4 text-[#93404A]" />
                 <span className="break-all">admin@reveriesynapticpulse.com</span>
               </a>
               <a
                 href="https://wa.me/919363705613"
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center gap-2 hover:text-[#FF9D42] transition-colors font-mono text-xs"
+                className="flex items-center gap-2 hover:text-[#82313B] transition-colors font-mono text-xs"
               >
-                <Phone className="w-4 h-4 text-[#FF9D42]" />
+                <Phone className="w-4 h-4 text-[#82313B]" />
                 <span>+91 93637 05613</span>
               </a>
             </div>
@@ -196,7 +190,7 @@ export default function Footer({ navigate }) {
               <div className="text-xs font-mono text-[#A3A3A3]">
                 Intelligence Dispatch
               </div>
-              <div className="liquid-tray flex rounded-full overflow-hidden p-1 focus-within:border-[#FF6B00]/50 transition-colors">
+              <div className="liquid-tray flex rounded-full overflow-hidden p-1 focus-within:border-[#93404A]/50 transition-colors">
                 <input
                   type="email"
                   placeholder="name@company.com"
@@ -214,7 +208,7 @@ export default function Footer({ navigate }) {
               </div>
               {status && (
                 <div className="text-[11px] text-[#FFD166] flex items-center gap-1 font-mono">
-                  <CheckCircle2 className="w-3 h-3 text-[#FF6B00]" />
+                  <CheckCircle2 className="w-3 h-3 text-[#93404A]" />
                   <span>{status}</span>
                 </div>
               )}
@@ -232,7 +226,7 @@ export default function Footer({ navigate }) {
             <span>•</span>
             <span>MetaTrader 5 Native</span>
             <span>•</span>
-            <span className="text-[#FF9D42]">100% Non-Custodial</span>
+            <span className="text-[#82313B]">100% Non-Custodial</span>
           </div>
         </div>
       </div>

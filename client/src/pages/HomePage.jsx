@@ -49,7 +49,7 @@ export default function HomePage({ navigate }) {
       {/* ========================================================================= */}
       {/* SECTION 1: THE LIVING INTELLIGENCE UNIVERSE (FULL-BLEED 3D ENVIRONMENT)   */}
       {/* ========================================================================= */}
-      <section className="relative min-h-[680px] sm:min-h-[720px] lg:min-h-[760px] flex items-center pt-24 pb-20 sm:pt-28 sm:pb-24 bg-[#07090e] overflow-hidden">
+      <section className="relative min-h-[680px] sm:min-h-[720px] lg:min-h-[720px] flex items-center pt-24 pb-12 sm:pt-28 sm:pb-16 lg:pt-44 lg:pb-10 bg-[#07090e] overflow-hidden">
         {/* Expansive Full-Bleed 3D WebGL Environment */}
         <div className="absolute inset-0 z-0">
           <InteractiveQuantCore />
@@ -67,9 +67,9 @@ export default function HomePage({ navigate }) {
 
         {/* Foreground Hero Typography (pointer-events-none wrapper lets open space interact directly with 3D scene) */}
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full relative z-10 pointer-events-none">
-          <div className="max-w-lg text-left flex flex-col items-start">
+          <div className="text-left flex flex-col items-start">
             {/* Master Headline */}
-            <h1 className="animate-hero-enter text-3xl sm:text-4xl xl:text-[3.15rem] font-black font-heading tracking-tight text-[#F8FAFC] leading-[1.08] max-w-full" style={{ animationDelay: '90ms' }}>
+            <h1 className="hero-anton-heading pointer-events-auto select-text animate-hero-enter text-4xl sm:text-5xl lg:text-[3.75rem] xl:text-[4.25rem] font-black font-heading tracking-tight text-[#F8FAFC] leading-[1.08] max-w-full lg:max-w-[780px]" style={{ animationDelay: '90ms' }}>
               Quantitative Intelligence <br />
               <span className="text-gradient-orange">
                 Engineered for Institutional Scale
@@ -77,12 +77,12 @@ export default function HomePage({ navigate }) {
             </h1>
 
             {/* Restrained Subtitle */}
-            <p className="animate-hero-enter mt-5 text-sm sm:text-base text-slate-300 leading-relaxed font-light" style={{ animationDelay: '160ms' }}>
+            <p className="pointer-events-auto select-text animate-hero-enter mt-2.5 max-w-lg text-sm sm:text-base text-slate-300 leading-relaxed font-light" style={{ animationDelay: '160ms' }}>
               Qypulse — the daughter company of Reverie Synaptic Pulse (RSP) — builds institutional algorithmic trading software, AI automation systems, and custom software that help traders and SMBs across India operate faster, reduce manual work, and scale with confidence.
             </p>
 
             {/* Action CTAs */}
-            <div className="pointer-events-auto animate-hero-enter flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 mt-8 w-full sm:w-auto" style={{ animationDelay: '220ms' }}>
+            <div className="pointer-events-auto animate-hero-enter max-w-lg flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 mt-5 w-full sm:w-auto" style={{ animationDelay: '220ms' }}>
               <button
                 onClick={() => handleNav('/contact')}
                 className="group btn-orange-glow px-8 py-3.5 rounded-full font-mono font-bold text-xs tracking-widest uppercase flex items-center justify-center gap-2.5 cursor-pointer"
@@ -92,29 +92,29 @@ export default function HomePage({ navigate }) {
               </button>
               <button
                 onClick={() => handleNav('/algorithmic-trading-solutions')}
-                className="group px-7 py-3.5 rounded-full liquid-pill text-[#F8FAFC] hover:text-[#FF9D42] font-mono text-xs tracking-wider uppercase flex items-center justify-center gap-2 cursor-pointer"
+                className="group px-7 py-3.5 rounded-full liquid-pill text-[#F8FAFC] hover:text-[#82313B] font-mono text-xs tracking-wider uppercase flex items-center justify-center gap-2 cursor-pointer"
               >
                 <span>Explore Algo Models</span>
-                <ChevronRight className="w-4 h-4 text-[#FF6B00] transition-transform duration-200 group-hover:translate-x-0.5" />
+                <ChevronRight className="w-4 h-4 text-[#93404A] transition-transform duration-200 group-hover:translate-x-0.5" />
               </button>
             </div>
 
             {/* Institutional Telemetry Row */}
-            <div className="pointer-events-auto grid grid-cols-3 gap-3 mt-10 w-full">
-              <div className="animate-hero-enter glass-card p-3.5 rounded-2xl text-left hover:border-[#FF6B00]/45" style={{ animationDelay: '280ms' }}>
+            <div className="pointer-events-auto max-w-lg grid grid-cols-3 gap-3 mt-5 w-full">
+              <div className="animate-hero-enter glass-card p-3.5 rounded-2xl text-left hover:border-[#93404A]/45" style={{ animationDelay: '280ms' }}>
                 <div className="text-[9px] font-mono text-slate-400 uppercase tracking-widest">Execution</div>
-                <div className="text-lg sm:text-xl font-black font-heading text-[#FF6B00] mt-0.5">&lt; 12ms</div>
-                <div className="text-[9px] font-mono text-[#FF9D42] mt-0.5">FIX 4.4</div>
+                <div className="text-lg sm:text-xl font-black font-heading text-[#93404A] mt-0.5">&lt; 12ms</div>
+                <div className="text-[9px] font-mono text-[#82313B] mt-0.5">FIX 4.4</div>
               </div>
-              <div className="animate-hero-enter glass-card p-3.5 rounded-2xl text-left hover:border-[#FF6B00]/45" style={{ animationDelay: '340ms' }}>
+              <div className="animate-hero-enter glass-card p-3.5 rounded-2xl text-left hover:border-[#93404A]/45" style={{ animationDelay: '340ms' }}>
                 <div className="text-[9px] font-mono text-slate-400 uppercase tracking-widest">Custody</div>
-                <div className="text-lg sm:text-xl font-black font-heading text-[#FF6B00] mt-0.5">100%</div>
-                <div className="text-[9px] font-mono text-[#FF9D42] mt-0.5">Non-Custodial</div>
+                <div className="text-lg sm:text-xl font-black font-heading text-[#93404A] mt-0.5">100%</div>
+                <div className="text-[9px] font-mono text-[#82313B] mt-0.5">Non-Custodial</div>
               </div>
-              <div className="animate-hero-enter glass-card p-3.5 rounded-2xl text-left hover:border-[#FF6B00]/45" style={{ animationDelay: '400ms' }}>
+              <div className="animate-hero-enter glass-card p-3.5 rounded-2xl text-left hover:border-[#93404A]/45" style={{ animationDelay: '400ms' }}>
                 <div className="text-[9px] font-mono text-slate-400 uppercase tracking-widest">Win Rate</div>
-                <div className="text-lg sm:text-xl font-black font-heading text-[#FF6B00] mt-0.5">89.4%</div>
-                <div className="text-[9px] font-mono text-[#FF9D42] mt-0.5">Volume Delta</div>
+                <div className="text-lg sm:text-xl font-black font-heading text-[#93404A] mt-0.5">89.4%</div>
+                <div className="text-[9px] font-mono text-[#82313B] mt-0.5">Volume Delta</div>
               </div>
             </div>
           </div>
@@ -189,16 +189,16 @@ export default function HomePage({ navigate }) {
               </div>
             </Reveal>
 
-            {/* Pillar 4: Scalable Ecosystem (Main Theme Orange) */}
-            <Reveal delay={210} className="glass-card p-7 rounded-3xl relative overflow-hidden group hover:border-[#FF6B00]/40">
-              <div className="w-12 h-12 rounded-2xl bg-[#FF6B00]/10 border border-[#FF6B00]/25 flex items-center justify-center text-[#FF6B00] mb-5">
+            {/* Pillar 4: Scalable Ecosystem (Milk Burgundy) */}
+            <Reveal delay={210} className="glass-card p-7 rounded-3xl relative overflow-hidden group hover:border-[#93404A]/40">
+              <div className="w-12 h-12 rounded-2xl bg-[#93404A]/[0.12] border border-[#93404A]/30 flex items-center justify-center text-[#93404A] mb-5">
                 <Network className="w-6 h-6" />
               </div>
               <h3 className="text-xl font-bold text-[#F8FAFC] mb-2 font-heading">Scalable Ecosystem</h3>
               <p className="text-slate-400 text-xs leading-relaxed font-light">
                 From algorithmic trading automation to enterprise internal software and high-ticket customer acquisition pipelines under one vision.
               </p>
-              <div className="mt-4 pt-4 border-t border-white/10 text-[10px] font-mono text-[#FF9D42]">
+              <div className="mt-4 pt-4 border-t border-white/10 text-[10px] font-mono text-[#82313B]">
                 // MULTI-DISCIPLINARY SCALE
               </div>
             </Reveal>
@@ -237,10 +237,10 @@ export default function HomePage({ navigate }) {
                     <button
                       key={tier}
                       onClick={() => setRiskTier(tier)}
-                      className={`px-3.5 py-1.5 rounded-full text-xs font-mono transition-colors uppercase ${
+                      className={`inset-nav-tab px-3.5 py-1.5 rounded-full text-xs font-mono uppercase cursor-pointer ${
                         riskTier === tier
-                          ? 'bg-[#FF6B00] text-white font-bold shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]'
-                          : 'text-slate-400 hover:text-white'
+                          ? 'bg-[#93404A] text-white font-bold inset-pill-active'
+                          : 'text-slate-400 hover:text-white hover:bg-white/25'
                       }`}
                     >
                       {tier}
@@ -254,8 +254,8 @@ export default function HomePage({ navigate }) {
                   <div className="flex flex-wrap justify-between items-center gap-2 mb-2">
                     <label className="text-xs font-mono text-slate-400 uppercase tracking-wider">Capital Allocation</label>
                     {/* Custom integer input box */}
-                    <div className="flex items-center gap-1.5 bg-[#090c13] border border-white/10 hover:border-[#FF6B00]/50 rounded-lg px-2.5 py-1 focus-within:border-[#FF6B00] transition-colors">
-                      <span className="text-xs font-mono text-[#FF9D42] font-bold">$</span>
+                    <div className="inset-field flex items-center gap-1.5 rounded-lg px-2.5 py-1 border">
+                      <span className="text-xs font-mono text-[#82313B] font-bold">$</span>
                       <input
                         type="number"
                         min="1000"
@@ -279,7 +279,7 @@ export default function HomePage({ navigate }) {
                     step="5000"
                     value={Math.min(500000, Math.max(10000, capital || 10000))}
                     onChange={(e) => setCapital(parseInt(e.target.value, 10))}
-                    className="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-[#FF6B00]"
+                    className="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-[#93404A]"
                   />
                   <div className="flex justify-between text-[10px] font-mono text-slate-500 mt-1">
                     <span>$10k</span>
@@ -296,10 +296,10 @@ export default function HomePage({ navigate }) {
                         key={preset}
                         type="button"
                         onClick={() => setCapital(preset)}
-                        className={`px-2 py-0.5 rounded text-[10px] font-mono transition-all cursor-pointer ${
+                        className={`inset-nav-tab px-2.5 py-1 rounded-md text-[10px] font-mono cursor-pointer ${
                           capital === preset
-                            ? 'bg-[#FF6B00]/20 text-[#FF9D42] border border-[#FF6B00]/40 font-bold'
-                            : 'bg-white/5 text-slate-400 hover:text-white hover:bg-white/10 border border-white/5'
+                            ? 'bg-[#93404A]/20 text-[#82313B] border border-[#93404A]/40 font-bold shadow-[inset_0_1.5px_4px_rgba(147,64,74,0.16),inset_0_-1px_0_rgba(255,255,255,0.7)]'
+                            : 'bg-white/15 text-slate-400 hover:text-white hover:bg-white/30 border border-black/10 shadow-[inset_0_1.5px_3px_rgba(15,23,42,0.07),inset_0_-1px_0_rgba(255,255,255,0.65)]'
                         }`}
                       >
                         ${preset >= 1000 ? `${preset / 1000}k` : preset}
@@ -309,12 +309,12 @@ export default function HomePage({ navigate }) {
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
-                  <div className="p-4 rounded-2xl bg-[#090c13] border border-emerald-500/25">
+                  <div className="inset-subcard p-4 rounded-2xl border border-emerald-500/25">
                     <div className="text-[10px] font-mono text-slate-400 uppercase">Projected Annual</div>
                     <div className="text-2xl font-black font-heading text-emerald-400 mt-1">${projectedAnnual.toLocaleString()}</div>
                     <div className="text-[10px] font-mono text-emerald-300 mt-0.5">+{(activeRisk.mult * 100).toFixed(1)}% Est.</div>
                   </div>
-                  <div className="p-4 rounded-2xl bg-[#090c13] border border-amber-500/25">
+                  <div className="inset-subcard p-4 rounded-2xl border border-amber-500/25">
                     <div className="text-[10px] font-mono text-slate-400 uppercase">Monthly Run-Rate</div>
                     <div className="text-2xl font-black font-heading text-amber-400 mt-1">${projectedMonthly.toLocaleString()}</div>
                     <div className="text-[10px] font-mono text-slate-400 mt-0.5">Sharpe {activeRisk.sharpe}</div>
@@ -342,7 +342,7 @@ export default function HomePage({ navigate }) {
         <Reveal className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
           
           <div className="cyber-badge">
-            <Terminal className="w-4 h-4 text-[#FF6B00]" />
+            <Terminal className="w-4 h-4 text-[#93404A]" />
             <span>// INITIATE ARCHITECTURE HANDSHAKE</span>
           </div>
 
@@ -366,7 +366,7 @@ export default function HomePage({ navigate }) {
           </div>
 
           <div className="pt-8 text-xs font-mono text-slate-400">
-            Qypulse (A Daughter Company of Reverie Synaptic Pulse) &bull; Headquarters: Erode, Tamil Nadu, India &bull; Direct Protocol Line: +91 93637 05613 &bull; Official: <a href="mailto:admin@reveriesynapticpulse.com" className="text-[#FF9D42] hover:underline">admin@reveriesynapticpulse.com</a>
+            Qypulse (A Daughter Company of Reverie Synaptic Pulse) &bull; Direct Protocol Line: +91 93637 05613 &bull; Official: <a href="mailto:admin@reveriesynapticpulse.com" className="text-[#82313B] hover:underline">admin@reveriesynapticpulse.com</a>
           </div>
 
         </Reveal>

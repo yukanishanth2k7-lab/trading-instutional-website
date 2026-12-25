@@ -29,18 +29,18 @@ function padTwo(val) {
 const WATER_GLASS_THEMES = {
   light: {
     surface:
-      'radial-gradient(120% 90% at 12% 0%, rgba(255, 255, 255, 0.78) 0%, rgba(248, 250, 252, 0.56) 52%, rgba(241, 245, 249, 0.44) 100%)',
-    border: 'rgba(255, 255, 255, 0.85)',
-    outerRing: 'rgba(15, 23, 42, 0.08)',
+      'radial-gradient(120% 85% at 50% 100%, rgba(255, 255, 255, 0.50) 0%, transparent 65%), linear-gradient(180deg, rgba(226, 232, 240, 0.46) 0%, rgba(241, 245, 249, 0.60) 56%, rgba(255, 255, 255, 0.72) 100%)',
+    border: 'rgba(15, 23, 42, 0.09)',
+    outerRing: 'transparent',
     shadow:
-      'inset 0 1px 0 rgba(255, 255, 255, 0.96), inset 0 -1px 0 rgba(15, 23, 42, 0.05), 0 18px 42px -18px rgba(15, 23, 42, 0.16)',
+      'inset 0 2px 7px rgba(15, 23, 42, 0.085), inset 0 1px 2px rgba(15, 23, 42, 0.055), inset 0 -1px 0 rgba(255, 255, 255, 0.74), 0 1px 0 rgba(255, 255, 255, 0.42)',
     heading: '#0F172A',
     meta: '#475569',
     digit: '#0F172A',
     unit: '#64748B',
     accentDot: '#0F766E',
-    divider: 'rgba(15, 23, 42, 0.10)',
-    refract: 'rgba(255, 255, 255, 0.92)',
+    divider: 'rgba(15, 23, 42, 0.09)',
+    refract: 'rgba(255, 255, 255, 0.75)',
   },
   hunter: {
     surface:
@@ -116,7 +116,7 @@ export default function LaunchCountdown() {
 
   return (
     <div
-      className="pointer-events-auto animate-hero-enter relative overflow-hidden rounded-[1.5rem] px-6 py-4 sm:px-7 sm:py-5 w-full lg:w-[560px] xl:w-[660px] transition-all duration-300"
+      className="pointer-events-auto select-text animate-hero-enter relative overflow-hidden rounded-[1.5rem] px-6 py-4 sm:px-7 sm:py-5 w-full lg:w-[560px] xl:w-[660px] transition-all duration-300"
       style={{
         animationDelay: '140ms',
         background: g.surface,
@@ -128,17 +128,17 @@ export default function LaunchCountdown() {
       }}
       aria-live="polite"
     >
-      {/* Curved Water-Morph Caustic Reflection */}
+      {/* Curved Inward Bottom Water-Morph Reflection */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-12 -left-10 w-64 h-28 rounded-full opacity-25 blur-xl"
+        className="pointer-events-none absolute -bottom-10 right-6 w-72 h-24 rounded-full opacity-25 blur-xl"
         style={{
           background: `radial-gradient(closest-side, ${g.refract}, transparent)`,
         }}
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-10 top-0 h-px opacity-75"
+        className="pointer-events-none absolute inset-x-10 bottom-0 h-px opacity-75"
         style={{
           background: `linear-gradient(90deg, transparent, ${g.refract}, transparent)`,
         }}
