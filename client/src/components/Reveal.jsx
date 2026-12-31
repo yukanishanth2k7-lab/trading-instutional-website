@@ -1,33 +1,68 @@
 import React, { useEffect, useRef, useState } from 'react';
 
-const callbackMap = new WeakMap();
+const callbackMap = new Map();
 let sharedObserver = null;
+let scrollRaf = 0;
+let listenersAttached = false;
 
-function getSharedObserver() {
-  if (sharedObserver || typeof IntersectionObserver === 'undefined') {
-    return sharedObserver;
+function revealIfAboveOrInView(el, rect) {
+  const vh = window.innerHeight || document.documentElement.clientHeight || 800;
+  // Reveal both elements currently visible AND any elements scrolled past (e.g. pressing End)
+  if (rect.top < vh + 80) {
+    const cb = callbackMap.get(el);
+    if (cb) {
+      callbackMap.delete(el);
+      if (sharedObserver) sharedObserver.unobserve(el);
+      cb();
+    }
   }
-  sharedObserver = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) {
-          const cb = callbackMap.get(entry.target);
-          if (cb) {
-            cb();
-            callbackMap.delete(entry.target);
+}
+
+function flushScrollSweep() {
+  scrollRaf = 0;
+  if (callbackMap.size === 0) return;
+  for (const el of Array.from(callbackMap.keys())) {
+    revealIfAboveOrInView(el, el.getBoundingClientRect());
+  }
+}
+
+function scheduleSweep() {
+  if (scrollRaf || callbackMap.size === 0) return;
+  scrollRaf = window.requestAnimationFrame(flushScrollSweep);
+}
+
+function ensureObservers() {
+  if (typeof window === 'undefined') return null;
+  if (!sharedObserver && typeof IntersectionObserver !== 'undefined') {
+    sharedObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting || entry.boundingClientRect.top < (window.innerHeight || 800)) {
+            const cb = callbackMap.get(entry.target);
+            if (cb) {
+              callbackMap.delete(entry.target);
+              sharedObserver.unobserve(entry.target);
+              cb();
+            }
           }
-          sharedObserver.unobserve(entry.target);
         }
-      }
-    },
-    { threshold: 0.12, rootMargin: '0px 0px -24px 0px' }
-  );
+      },
+      { threshold: 0.05, rootMargin: '0px 0px 40px 0px' }
+    );
+  }
+  if (!listenersAttached) {
+    listenersAttached = true;
+    window.addEventListener('scroll', scheduleSweep, { passive: true });
+    window.addEventListener('resize', scheduleSweep, { passive: true });
+  }
   return sharedObserver;
 }
 
 /**
- * Lightweight singleton-observer reveal wrapper for smooth, single-pass
- * institutional scroll transitions (opacity + subtle translateY).
+ * Lightweight singleton-observer reveal wrapper.
+ * Renders visibly during SSR/prerender and when JS is disabled.
+ * Also runs a rAF-throttled scroll sweep so jumping directly to the bottom
+ * (e.g. End key or anchor jump) never leaves skipped sections invisible.
  */
 export default function Reveal({
   children,
@@ -40,24 +75,30 @@ export default function Reveal({
 
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
+    if (!el) return undefined;
 
     if (
       typeof window === 'undefined' ||
-      !('IntersectionObserver' in window) ||
       window.matchMedia('(prefers-reduced-motion: reduce)').matches
     ) {
       setIsVisible(true);
-      return;
+      return undefined;
     }
 
-    const observer = getSharedObserver();
+    const observer = ensureObservers();
+    const trigger = () => setIsVisible(true);
+
+    if (el.getBoundingClientRect().top < (window.innerHeight || 800) + 80) {
+      trigger();
+      return undefined;
+    }
+
     if (!observer) {
-      setIsVisible(true);
-      return;
+      trigger();
+      return undefined;
     }
 
-    callbackMap.set(el, () => setIsVisible(true));
+    callbackMap.set(el, trigger);
     observer.observe(el);
     return () => {
       callbackMap.delete(el);

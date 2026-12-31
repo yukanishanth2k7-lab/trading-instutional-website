@@ -11,7 +11,7 @@ export default function PrivacyPolicyPage({ navigate }) {
     >
       <LegalSection index="01" title="Scope & Entity Particulars">
         <p>
-          This Privacy Policy describes how Qypulse (&ldquo;[Insert Registered Legal Entity Name]&rdquo;, a daughter company of Reverie Synaptic Pulse) handles information submitted through this website. Specific corporate registration details ([Insert Registration / Identification Number]) and registered office particulars ([Insert Registered Office Address]) will be finalized following formal legal review.
+          This draft describes how Qypulse, a daughter company of Reverie Synaptic Pulse, handles information submitted through this website. Legal entity and registered office details are pending review.
         </p>
       </LegalSection>
 
@@ -19,6 +19,7 @@ export default function PrivacyPolicyPage({ navigate }) {
         <p>
           We collect only the contact details you voluntarily provide when submitting an inquiry or newsletter request—such as your name, email address, phone number, organization name, and inquiry message.
         </p>
+        <p>Formspree processes contact and newsletter submissions on our behalf.</p>
         <p>
           <strong className="text-[#101B35]">No API Credentials or Financial Account Data:</strong> Qypulse does <strong className="text-[#101B35]">not</strong> collect, request, or store brokerage API keys, API secrets, trading account passwords, or payment/banking credentials through this website.
         </p>
@@ -32,7 +33,7 @@ export default function PrivacyPolicyPage({ navigate }) {
 
       <LegalSection index="04" title="Data Retention & Security Practices">
         <p>
-          We retain inquiry records only for as long as reasonably necessary to address your request or satisfy applicable legal obligations ([Insert Retention Period]). Reasonable technical and organizational safeguards are applied, though no internet transmission can be guaranteed 100% secure.
+          The retention period for inquiry records is pending review. You can use the contact address below to ask about a previous submission.
         </p>
       </LegalSection>
 
@@ -44,8 +45,7 @@ export default function PrivacyPolicyPage({ navigate }) {
             className="text-[#82313B] underline hover:text-[#93404A]"
           >
             admin@reveriesynapticpulse.com
-          </a>{' '}
-          (or [Insert Designated Privacy Contact]).
+          </a>.
         </p>
       </LegalSection>
     </LegalLayout>

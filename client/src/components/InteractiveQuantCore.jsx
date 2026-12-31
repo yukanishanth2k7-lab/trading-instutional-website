@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { useTheme } from '../context/ThemeContext';
 
 const LIQUIDITY_POOL_DEFS = [
   {
@@ -101,83 +100,24 @@ const DEFAULT_CAMERA = {
   lookAt: [2.0, 0.05, -1.8],
 };
 
-const THEME_PALETTES = {
-  dark: {
-    bgFog: 0x290b10,
-    floorCss: '#24090e',
-    floorGridCss: 'rgba(255, 240, 220, 0.045)',
-    floorAccentCss: 'rgba(0, 140, 134, 0.12)',
-    burgundyDeep: 0x5c1118,
-    burgundyRich: 0x790b13,
-    navyDark: 0x101b35,
-    ivoryWarm: 0xfff0dc,
-    ivory: 0xfff0dc,
-    champagne: 0xe4d1ba,
-    teal: 0x008c86,
-    tealBright: 0x2dd4bf,
-    glassTint: 0x3b161c,
-    bullColor: 0x1a8563,
-    bullEdge: 0x0f4d39,
-    bearColor: 0xb0353e,
-    bearEdge: 0x54171d,
-  },
-  light: {
-    bgFog: 0xeef2f6,
-    floorCss: '#e5ebf2',
-    floorGridCss: 'rgba(30, 41, 59, 0.055)',
-    floorAccentCss: 'rgba(0, 140, 134, 0.11)',
-    burgundyDeep: 0x790b13,
-    burgundyRich: 0x790b13,
-    navyDark: 0x101b35,
-    ivoryWarm: 0xfff0dc,
-    ivory: 0x1e293b,
-    champagne: 0x475569,
-    teal: 0x008c86,
-    tealBright: 0x0f766e,
-    glassTint: 0xcbd5e1,
-    bullColor: 0x15805d,
-    bullEdge: 0x0f513b,
-    bearColor: 0xb4323b,
-    bearEdge: 0x6e1a21,
-  },
-  hunter: {
-    bgFog: 0x1e3823,
-    floorCss: '#1a321f',
-    floorGridCss: 'rgba(255, 240, 220, 0.045)',
-    floorAccentCss: 'rgba(0, 140, 134, 0.12)',
-    burgundyDeep: 0x1b3620,
-    burgundyRich: 0x790b13,
-    navyDark: 0x101b35,
-    ivoryWarm: 0xfff0dc,
-    ivory: 0xfff0dc,
-    champagne: 0xd9cbb8,
-    teal: 0x008c86,
-    tealBright: 0x2dd4bf,
-    glassTint: 0x101b35,
-    bullColor: 0x1c8a64,
-    bullEdge: 0x11523c,
-    bearColor: 0xa8363e,
-    bearEdge: 0x59191f,
-  },
-  firmament: {
-    bgFog: 0x080d1e,
-    floorCss: '#070b1a',
-    floorGridCss: 'rgba(255, 240, 220, 0.04)',
-    floorAccentCss: 'rgba(0, 140, 134, 0.12)',
-    burgundyDeep: 0x162044,
-    burgundyRich: 0x790b13,
-    navyDark: 0x101b35,
-    ivoryWarm: 0xfff0dc,
-    ivory: 0xfff0dc,
-    champagne: 0xcbd5e1,
-    teal: 0x008c86,
-    tealBright: 0x2dd4bf,
-    glassTint: 0x1e293b,
-    bullColor: 0x188560,
-    bullEdge: 0x0e4d38,
-    bearColor: 0xab3640,
-    bearEdge: 0x5c1a21,
-  },
+const LIGHT_PALETTE = {
+  bgFog: 0xeef2f6,
+  floorCss: '#e5ebf2',
+  floorGridCss: 'rgba(30, 41, 59, 0.055)',
+  floorAccentCss: 'rgba(0, 140, 134, 0.11)',
+  burgundyDeep: 0x790b13,
+  burgundyRich: 0x790b13,
+  navyDark: 0x101b35,
+  ivoryWarm: 0xfff0dc,
+  ivory: 0x1e293b,
+  champagne: 0x475569,
+  teal: 0x008c86,
+  tealBright: 0x0f766e,
+  glassTint: 0xcbd5e1,
+  bullColor: 0x15805d,
+  bullEdge: 0x0f513b,
+  bearColor: 0xb4323b,
+  bearEdge: 0x6e1a21,
 };
 
 const TRAIL_LEN = 12;
@@ -467,7 +407,7 @@ function createTranslucentRibbonGeo(curve, width = 0.24, segments = 64) {
 }
 
 function createFloorGridTexture(palette) {
-  const size = 512;
+  const size = 256;
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size;
@@ -478,7 +418,7 @@ function createFloorGridTexture(palette) {
 
   ctx.strokeStyle = palette.floorGridCss;
   ctx.lineWidth = 1;
-  const step = 64;
+  const step = 32;
   for (let i = 0; i <= size; i += step) {
     ctx.beginPath();
     ctx.moveTo(i + 0.5, 0);
@@ -587,23 +527,31 @@ function evaluateFluidHeightCPU(wx, wz, elapsed, trails, ripples) {
  * Vertical Volume Profile Ladder, Price Trajectory Waypoints, Execution Gateways,
  * and Market Momentum Wave Structures.
  */
-export default function InteractiveQuantCore() {
+export default function InteractiveQuantCore({ onFallback }) {
   const containerRef = useRef(null);
   const burstEnergyRef = useRef(0);
+  const onFallbackRef = useRef(onFallback);
+  onFallbackRef.current = onFallback;
 
-  const { theme } = useTheme();
+  const theme = 'light';
   const [webglError, setWebglError] = useState(false);
 
   useEffect(() => {
     const container = containerRef.current;
-    if (!container) return;
+    if (!container) return undefined;
+
+    const isMobile = window.innerWidth < 768;
+    const cores = typeof navigator !== 'undefined' ? navigator.hardwareConcurrency || 4 : 4;
+    const memory = typeof navigator !== 'undefined' && typeof navigator.deviceMemory === 'number' ? navigator.deviceMemory : 8;
+    const dpr = window.devicePixelRatio || 1;
+    const isLowTier = isMobile || cores <= 4 || memory <= 4;
 
     let renderer;
     try {
       renderer = new THREE.WebGLRenderer({
-        antialias: true,
+        antialias: !isLowTier && dpr < 1.5,
         alpha: true,
-        powerPreference: 'high-performance',
+        powerPreference: isLowTier ? 'default' : 'high-performance',
         failIfMajorPerformanceCaveat: false,
       });
     } catch {
@@ -611,15 +559,14 @@ export default function InteractiveQuantCore() {
       return;
     }
 
-    const palette = THEME_PALETTES[theme] || THEME_PALETTES.dark;
-    const isMobile = window.innerWidth < 768;
+    const palette = LIGHT_PALETTE;
     const width = container.clientWidth || 1280;
     const height = container.clientHeight || 720;
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(dpr, isMobile ? 1.25 : 1.5));
     renderer.setSize(width, height);
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.enabled = !isLowTier;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.08;
     container.appendChild(renderer.domElement);
@@ -637,14 +584,14 @@ export default function InteractiveQuantCore() {
       new THREE.HemisphereLight(
         palette.ivory,
         palette.burgundyDeep,
-        theme === 'light' ? 0.9 : 0.58
+        0.9
       )
     );
 
     const keyLight = new THREE.DirectionalLight(palette.ivory, 2.3);
     keyLight.position.set(9, 14, 10);
-    keyLight.castShadow = true;
-    keyLight.shadow.mapSize.set(isMobile ? 1024 : 2048, isMobile ? 1024 : 2048);
+    keyLight.castShadow = !isLowTier;
+    keyLight.shadow.mapSize.set(1024, 1024);
     keyLight.shadow.camera.near = 2;
     keyLight.shadow.camera.far = 42;
     keyLight.shadow.camera.left = -16;
@@ -711,7 +658,7 @@ export default function InteractiveQuantCore() {
     };
 
     const liquidSurface = new THREE.Mesh(
-      track(new THREE.PlaneGeometry(40, 22, isMobile ? 54 : 96, isMobile ? 32 : 56)),
+      track(new THREE.PlaneGeometry(40, 22, isMobile ? 28 : 48, isMobile ? 16 : 28)),
       track(
         new THREE.ShaderMaterial({
           uniforms: liquidUniforms,
@@ -820,7 +767,7 @@ export default function InteractiveQuantCore() {
     qfpLeadGeo.rotateY(-Math.PI / 2);
 
     const createQfpCircuitTextures = (baseCss, traceCss, brightCss) => {
-      const S = 512;
+      const S = 256;
       const colorCanvas = document.createElement('canvas');
       colorCanvas.width = S;
       colorCanvas.height = S;
@@ -850,6 +797,8 @@ export default function InteractiveQuantCore() {
         bCtx.save();
         cCtx.translate(cx, cy);
         bCtx.translate(cx, cy);
+        cCtx.scale(0.5, 0.5);
+        bCtx.scale(0.5, 0.5);
         cCtx.rotate((side * Math.PI) / 2);
         bCtx.rotate((side * Math.PI) / 2);
 
@@ -914,10 +863,10 @@ export default function InteractiveQuantCore() {
       }
 
       const mapTex = track(new THREE.CanvasTexture(colorCanvas));
-      mapTex.anisotropy = 4;
+      mapTex.anisotropy = isLowTier ? 1 : 4;
       mapTex.colorSpace = THREE.SRGBColorSpace;
       const bumpTex = track(new THREE.CanvasTexture(bumpCanvas));
-      bumpTex.anisotropy = 4;
+      bumpTex.anisotropy = isLowTier ? 1 : 4;
       return { mapTex, bumpTex };
     };
 
@@ -942,13 +891,13 @@ export default function InteractiveQuantCore() {
       const { mapTex, bumpTex } = createQfpCircuitTextures(baseCss, secondaryCss, accentCss);
 
       const frameMat = track(
-        new THREE.MeshPhysicalMaterial({
-          color: theme === 'light' ? 0x263244 : palette.glassTint,
+        new THREE.MeshStandardMaterial({
+          color: 0x263244,
           emissive: isBid ? palette.teal : palette.burgundyDeep,
           emissiveIntensity: 0.12,
-          metalness: 0.32,
-          roughness: 0.28,
-          clearcoat: 0.85,
+          metalness: 0.48,
+          roughness: 0.24,
+          envMapIntensity: 1.4,
           transparent: true,
           opacity: 0.94,
         })
@@ -966,14 +915,13 @@ export default function InteractiveQuantCore() {
         })
       );
       const dieMat = track(
-        new THREE.MeshPhysicalMaterial({
-          color: theme === 'light' ? 0x161f2e : palette.burgundyDeep,
+        new THREE.MeshStandardMaterial({
+          color: 0x161f2e,
           emissive: secondaryAccent,
           emissiveIntensity: 0.1,
-          metalness: 0.38,
-          roughness: 0.26,
-          clearcoat: 0.88,
-          clearcoatRoughness: 0.16,
+          metalness: 0.55,
+          roughness: 0.2,
+          envMapIntensity: 1.6,
         })
       );
       const leadMat = track(
@@ -1058,15 +1006,13 @@ export default function InteractiveQuantCore() {
         const span = 1.38 - tier * 0.28;
         const baseY = 0.28 + tier * 0.14;
         const strataMat = track(
-          new THREE.MeshPhysicalMaterial({
+          new THREE.MeshStandardMaterial({
             color: isBid ? palette.teal : palette.burgundyRich,
             emissive: isBid ? palette.tealBright : palette.burgundyRich,
             emissiveIntensity: 0.16,
-            metalness: 0.14,
-            roughness: 0.1,
-            transmission: 0.7,
-            ior: 1.48,
-            clearcoat: 1.0,
+            metalness: 0.36,
+            roughness: 0.14,
+            envMapIntensity: 1.5,
             transparent: true,
             opacity: 0.54 - tier * 0.08,
           })
@@ -1113,29 +1059,25 @@ export default function InteractiveQuantCore() {
       })
     );
     const archBurgundyGlassMat = track(
-      new THREE.MeshPhysicalMaterial({
+      new THREE.MeshStandardMaterial({
         color: palette.burgundyRich,
         emissive: palette.burgundyRich,
         emissiveIntensity: 0.14,
-        metalness: 0.15,
-        roughness: 0.1,
-        transmission: 0.72,
-        ior: 1.5,
-        clearcoat: 1.0,
+        metalness: 0.32,
+        roughness: 0.12,
+        envMapIntensity: 1.6,
         transparent: true,
         opacity: 0.62,
       })
     );
     const archAquaGlassMat = track(
-      new THREE.MeshPhysicalMaterial({
+      new THREE.MeshStandardMaterial({
         color: palette.teal,
         emissive: palette.tealBright,
         emissiveIntensity: 0.14,
-        metalness: 0.12,
-        roughness: 0.08,
-        transmission: 0.74,
-        ior: 1.48,
-        clearcoat: 1.0,
+        metalness: 0.32,
+        roughness: 0.1,
+        envMapIntensity: 1.6,
         transparent: true,
         opacity: 0.56,
       })
@@ -1167,9 +1109,8 @@ export default function InteractiveQuantCore() {
       mullion.position.z = 0.36;
       const topCap = new THREE.Mesh(finCapGeo, archIvoryTrimMat);
       topCap.position.y = 0.69;
-      finGroup.add(blade, mullion, topCap);
-      bgDepthGroup.add(finGroup);
-      horizonFins.push({ group: finGroup, baseY: baseH, phase: fIdx * 0.85 });
+      // Horizon smoked-glass fins removed for a cleaner hero composition
+      void (blade, mullion, topCap, finGroup, baseH, fIdx);
     });
 
     // 2) Illuminated Metallic Floor Bus Conduits connecting Pools <-> Matching Engine
@@ -1244,7 +1185,7 @@ export default function InteractiveQuantCore() {
       { z: -2.4, y: -1.08, speed: 0.68 },
       { z: -5.1, y: -1.14, speed: -0.7 },
     ];
-    const ribbonGeo = track(new THREE.PlaneGeometry(34, 1.15, isMobile ? 44 : 84, 4));
+    const ribbonGeo = track(new THREE.PlaneGeometry(34, 1.15, isMobile ? 28 : 48, 2));
     const momentumUniformBoost = { value: 1.0 };
 
     const flowingRibbons = ribbonLanes.map((lane, idx) => {
@@ -1306,77 +1247,86 @@ export default function InteractiveQuantCore() {
     const totalCandles = tierDefs.reduce((acc, t) => acc + t.count, 0);
     const midTier = tierDefs[1];
 
+    // Sleek Architectural Diamond-Prism Candles (fast single-pass PBR shader)
     const bullBodyMat = track(
-      new THREE.MeshPhysicalMaterial({
-        color: palette.bullColor,
-        emissive: palette.bullEdge,
-        emissiveIntensity: 0.16,
-        metalness: 0.38,
-        roughness: 0.24,
-        clearcoat: 0.7,
-        clearcoatRoughness: 0.16,
-        envMapIntensity: 1.25,
+      new THREE.MeshStandardMaterial({
+        color: 0x047857,
+        emissive: 0x10b981,
+        emissiveIntensity: 0.32,
+        metalness: 0.44,
+        roughness: 0.1,
+        envMapIntensity: 2.1,
+        flatShading: true,
       })
     );
     const bearBodyMat = track(
-      new THREE.MeshPhysicalMaterial({
-        color: palette.bearColor,
-        emissive: palette.bearEdge,
-        emissiveIntensity: 0.16,
-        metalness: 0.38,
-        roughness: 0.26,
-        clearcoat: 0.68,
-        clearcoatRoughness: 0.18,
-        envMapIntensity: 1.25,
+      new THREE.MeshStandardMaterial({
+        color: 0x7f1d2d,
+        emissive: 0x9f1239,
+        emissiveIntensity: 0.28,
+        metalness: 0.44,
+        roughness: 0.1,
+        envMapIntensity: 2.1,
+        flatShading: true,
+      })
+    );
+    const spineMetalMat = track(
+      new THREE.MeshStandardMaterial({
+        color: 0x0f172a,
+        metalness: 0.92,
+        roughness: 0.18,
+        envMapIntensity: 1.5,
       })
     );
     const wickMat = track(
       new THREE.MeshStandardMaterial({
-        color: palette.champagne,
+        color: 0x334155,
         metalness: 0.9,
         roughness: 0.2,
-        envMapIntensity: 1.25,
+        envMapIntensity: 1.4,
       })
     );
     const volColMat = track(
-      new THREE.MeshPhysicalMaterial({
+      new THREE.MeshStandardMaterial({
         color: 0xffffff,
-        metalness: 0.24,
-        roughness: 0.32,
-        transmission: 0.36,
-        ior: 1.44,
-        clearcoat: 0.55,
+        metalness: 0.32,
+        roughness: 0.18,
+        envMapIntensity: 1.4,
         transparent: true,
-        opacity: 0.64,
+        opacity: 0.58,
       })
     );
 
-    const cBodyGeo = track(createBeveledCandleGeo(0.15, 0.15));
-    const cWickGeo = track(new THREE.CylinderGeometry(0.0085, 0.0085, 1, 10));
-    const cVolGeo = track(new THREE.BoxGeometry(0.125, 1, 0.125));
-    const hitBoxGeo = track(new THREE.BoxGeometry(0.24, 1, 0.24));
+    const cBodyGeo = track(new THREE.BoxGeometry(0.102, 1, 0.102));
+    cBodyGeo.rotateY(Math.PI / 4);
+    const cSpineGeo = track(new THREE.BoxGeometry(0.014, 1.02, 0.118));
+    cSpineGeo.rotateY(Math.PI / 4);
+    const cWickGeo = track(new THREE.CylinderGeometry(0.0045, 0.0045, 1, 6));
+    const cVolGeo = track(new THREE.BoxGeometry(0.042, 1, 0.12));
+    const hitBoxGeo = track(new THREE.BoxGeometry(0.22, 1, 0.22));
 
     const tierMeshes = tierDefs.map((tier) => {
       const bullBody = new THREE.InstancedMesh(cBodyGeo, bullBodyMat, tier.count);
       const bearBody = new THREE.InstancedMesh(cBodyGeo, bearBodyMat, tier.count);
+      const spine = new THREE.InstancedMesh(cSpineGeo, spineMetalMat, tier.count);
       const wick = new THREE.InstancedMesh(cWickGeo, wickMat, tier.count);
       const volume = new THREE.InstancedMesh(cVolGeo, volColMat, tier.count);
       const hitProxy = new THREE.InstancedMesh(hitBoxGeo, invisibleHitMat, tier.count);
 
-      [bullBody, bearBody, wick, volume].forEach((m) => {
+      [bullBody, bearBody, spine, wick, volume].forEach((m) => {
         m.castShadow = true;
         m.receiveShadow = true;
       });
-      [bullBody, bearBody, wick, volume, hitProxy].forEach((m) => {
+      [bullBody, bearBody, spine, wick, volume, hitProxy].forEach((m) => {
         m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
         tier.group.add(m);
       });
       for (let i = 0; i < tier.count; i++) {
-        volume.setColorAt(i, new THREE.Color(palette.bullColor));
+        volume.setColorAt(i, new THREE.Color(0x047857));
       }
       if (volume.instanceColor) volume.instanceColor.needsUpdate = true;
 
-      return { tier, bullBody, bearBody, wick, volume, hitProxy };
+      return { tier, bullBody, bearBody, spine, wick, volume, hitProxy };
     });
 
     const candlePositions = Array.from({ length: totalCandles }, () => new THREE.Vector3());
@@ -1440,8 +1390,8 @@ export default function InteractiveQuantCore() {
         },
       };
       interactiveMeshes.push(hitMesh);
-      group.add(gem, caliper, hitMesh);
-      midDepthGroup.add(group);
+      // Trajectory waypoint diamonds & square caliper brackets removed for a cleaner composition
+      void (gem, caliper, hitMesh, group);
       return { def: tp, group, gem, ring: caliper, wpMat };
     });
 
@@ -1479,13 +1429,11 @@ export default function InteractiveQuantCore() {
       const accentHex = isBuy ? palette.tealBright : isSell ? palette.bearColor : palette.ivoryWarm;
 
       const discMat = track(
-        new THREE.MeshPhysicalMaterial({
+        new THREE.MeshStandardMaterial({
           color: isEq ? palette.burgundyRich : palette.glassTint,
-          metalness: 0.2,
-          roughness: 0.1,
-          transmission: 0.68,
-          ior: 1.5,
-          clearcoat: 1.0,
+          metalness: 0.34,
+          roughness: 0.14,
+          envMapIntensity: 1.5,
           transparent: true,
           opacity: 0.88,
         })
@@ -1559,11 +1507,10 @@ export default function InteractiveQuantCore() {
         };
         interactiveMeshes.push(hitEngine);
 
-        anchor.add(enginePlinth, pedColumn, topRail, botRail, enginePrism, shuttlePiston, bidBlade, askBlade, hitEngine);
-        midDepthGroup.add(anchor);
-        matchingEngine = { def, anchor, enginePrism, shuttlePiston, bidBlade, askBlade, coreMat, basePos: [...def.pos] };
+        // Floating head & pedestal stick removed for cleaner hero composition
+        void (enginePlinth, pedColumn, topRail, botRail, enginePrism, shuttlePiston, bidBlade, askBlade, hitEngine, coreMat);
+        matchingEngine = null;
       } else {
-        // Rectangular architectural injector prism + chamfered dark navy yoke (No Saturn Rings)
         const base = new THREE.Mesh(flowBasePlinthGeo, archDarkNavyMat);
         base.castShadow = true;
         const crystalPrism = new THREE.Mesh(track(new THREE.BoxGeometry(0.22, 0.24, 0.22)), discMat);
@@ -1588,86 +1535,77 @@ export default function InteractiveQuantCore() {
         };
         interactiveMeshes.push(hitSphere);
 
-        anchor.add(base, crystalPrism, coreCrystal, yokeBar, pillarSupport, hitSphere);
-        midDepthGroup.add(anchor);
-        flowNodes.push({ def, anchor, crystalPrism, yokeBar, coreCrystal, coreMat, basePos: [...def.pos] });
+        void (base, crystalPrism, coreCrystal, yokeBar, pillarSupport, hitSphere, coreMat);
       }
     });
 
-    // Transparent Optical Glass Channels Carrying Buy/Sell Streams + Light Trails
+    // Architectural Rectilinear Bus Rails (replaces arched optical tubes & moving dots)
     const streamConduits = [];
     const flowStreamSpecs = [
-      { from: LIQUIDITY_POOL_DEFS[0].pos, to: ORDER_FLOW_DEFS[0].pos, yLift: 0.65, color: palette.tealBright, bias: 'buy' },
-      { from: ORDER_FLOW_DEFS[0].pos, to: ORDER_FLOW_DEFS[2].pos, yLift: 0.52, color: palette.tealBright, bias: 'buy' },
-      { from: LIQUIDITY_POOL_DEFS[1].pos, to: ORDER_FLOW_DEFS[1].pos, yLift: 0.72, color: palette.bearColor, bias: 'sell' },
-      { from: ORDER_FLOW_DEFS[1].pos, to: ORDER_FLOW_DEFS[2].pos, yLift: 0.5, color: palette.burgundyRich, bias: 'sell' },
+      { from: LIQUIDITY_POOL_DEFS[0].pos, to: ORDER_FLOW_DEFS[0].pos, color: palette.tealBright, bias: 'buy' },
+      { from: ORDER_FLOW_DEFS[0].pos, to: ORDER_FLOW_DEFS[2].pos, color: palette.tealBright, bias: 'buy' },
+      { from: LIQUIDITY_POOL_DEFS[1].pos, to: ORDER_FLOW_DEFS[1].pos, color: palette.bearColor, bias: 'sell' },
+      { from: ORDER_FLOW_DEFS[1].pos, to: ORDER_FLOW_DEFS[2].pos, color: palette.burgundyRich, bias: 'sell' },
     ];
-    const dirSlugGeo = track(new THREE.CapsuleGeometry(0.019, 0.085, 4, 8));
-    dirSlugGeo.rotateX(Math.PI / 2);
-    const trailSlugGeo = track(new THREE.CapsuleGeometry(0.012, 0.055, 4, 6));
-    trailSlugGeo.rotateX(Math.PI / 2);
-
-    const outerGlassChannelMat = track(
-      new THREE.MeshPhysicalMaterial({
-        color: palette.ivoryWarm,
-        metalness: 0.08,
-        roughness: 0.06,
-        transmission: 0.82,
-        ior: 1.48,
-        clearcoat: 1.0,
+    const busRailGeo = track(new THREE.BoxGeometry(1, 0.012, 0.018));
+    const busTickGeo = track(new THREE.BoxGeometry(0.014, 0.038, 0.052));
+    const busBaseMat = track(
+      new THREE.MeshStandardMaterial({
+        color: palette.navyDark,
+        metalness: 0.72,
+        roughness: 0.34,
         transparent: true,
         opacity: 0.36,
-        depthWrite: false,
       })
     );
 
-    flowStreamSpecs.forEach((sp, sIdx) => {
-      const a = new THREE.Vector3(sp.from[0], sp.from[1] + 0.18, sp.from[2]);
-      const b = new THREE.Vector3(sp.to[0], sp.to[1] + 0.05, sp.to[2]);
-      const mid = a.clone().lerp(b, 0.5);
-      mid.y += sp.yLift;
-      const curve = new THREE.CatmullRomCurve3([a, mid, b]);
-      const tubeMat = track(
-        new THREE.MeshStandardMaterial({
+    flowStreamSpecs.forEach((sp) => {
+      const yLevel = -1.16;
+      const a = new THREE.Vector3(sp.from[0], yLevel, sp.from[2]);
+      const corner = new THREE.Vector3(sp.to[0], yLevel, sp.from[2]);
+      const b = new THREE.Vector3(sp.to[0], yLevel, sp.to[2]);
+
+      const accentLineMat = track(
+        new THREE.LineBasicMaterial({
           color: sp.color,
-          emissive: sp.color,
-          emissiveIntensity: 0.35,
-          metalness: 0.85,
-          roughness: 0.2,
           transparent: true,
-          opacity: 0.58,
+          opacity: 0.34,
         })
       );
-      // Outer transparent glass channel + inner luminous rail
-      midDepthGroup.add(
-        new THREE.Mesh(track(new THREE.TubeGeometry(curve, 36, 0.044, 10, false)), outerGlassChannelMat),
-        new THREE.Mesh(track(new THREE.TubeGeometry(curve, 36, 0.0085, 6, false)), tubeMat)
-      );
 
-      const slugMat = track(new THREE.MeshBasicMaterial({ color: sp.color }));
-      const trailMat1 = track(new THREE.MeshBasicMaterial({ color: sp.color, transparent: true, opacity: 0.52 }));
-      const trailMat2 = track(new THREE.MeshBasicMaterial({ color: sp.color, transparent: true, opacity: 0.25 }));
-      for (let k = 0; k < 3; k++) {
-        const slug = new THREE.Mesh(dirSlugGeo, slugMat);
-        const trail1 = new THREE.Mesh(trailSlugGeo, trailMat1);
-        const trail2 = new THREE.Mesh(trailSlugGeo, trailMat2);
-        trail2.scale.setScalar(0.7);
-        midDepthGroup.add(slug, trail1, trail2);
-        streamConduits.push({
-          mesh: slug,
-          trail1,
-          trail2,
-          curve,
-          tubeMat,
-          bias: sp.bias,
-          t: (k / 3 + sIdx * 0.17) % 1,
-          speed: 0.3 + sIdx * 0.04,
-        });
-      }
+      const lineGeo = track(new THREE.BufferGeometry().setFromPoints([a, corner, b]));
+      midDepthGroup.add(new THREE.Line(lineGeo, accentLineMat));
+
+      const segs = [
+        [a, corner],
+        [corner, b],
+      ];
+      segs.forEach(([pStart, pEnd]) => {
+        const len = pStart.distanceTo(pEnd);
+        if (len < 0.08) return;
+        const rail = new THREE.Mesh(busRailGeo, busBaseMat);
+        rail.position.copy(pStart).lerp(pEnd, 0.5);
+        rail.scale.set(len, 1, 1);
+        rail.rotation.y = -Math.atan2(pEnd.z - pStart.z, pEnd.x - pStart.x);
+        midDepthGroup.add(rail);
+
+        const tickCount = Math.max(1, Math.min(4, Math.floor(len / 0.85)));
+        for (let tIdx = 1; tIdx <= tickCount; tIdx++) {
+          const tick = new THREE.Mesh(busTickGeo, archIvoryTrimMat);
+          tick.position.copy(pStart).lerp(pEnd, tIdx / (tickCount + 1));
+          tick.rotation.y = rail.rotation.y;
+          midDepthGroup.add(tick);
+        }
+      });
+
+      streamConduits.push({
+        lineMat: accentLineMat,
+        bias: sp.bias,
+      });
     });
 
     // -------------------------------------------------------------------------
-    // SYSTEM E: EXECUTION NETWORKS — Architectural Prism Gateways & Routing Flows
+    // SYSTEM E: EXECUTION NETWORKS — Architectural Horizon Price Guides
     // -------------------------------------------------------------------------
     const gateways = [];
     const gwSpindleGeo = track(new THREE.BoxGeometry(0.11, 0.54, 0.11));
@@ -1678,101 +1616,35 @@ export default function InteractiveQuantCore() {
     GATEWAY_DEFS.forEach((def) => {
       const anchor = new THREE.Group();
       anchor.position.set(...def.pos);
-
-      const gwAccentMat = track(
-        new THREE.MeshStandardMaterial({
-          color: palette.ivoryWarm,
-          emissive: palette.tealBright,
-          emissiveIntensity: 0.4,
-          metalness: 0.86,
-          roughness: 0.16,
-        })
-      );
-      const gwGlassMat = track(
-        new THREE.MeshPhysicalMaterial({
-          color: palette.navyDark,
-          metalness: 0.12,
-          roughness: 0.08,
-          transmission: 0.68,
-          ior: 1.5,
-          clearcoat: 1.0,
-          transparent: true,
-          opacity: 0.78,
-        })
-      );
-
-      const spindle = new THREE.Mesh(gwSpindleGeo, archDarkNavyMat);
-      spindle.castShadow = true;
-      const sleeveCore = new THREE.Mesh(track(new THREE.BoxGeometry(0.2, 0.26, 0.2)), gwGlassMat);
-      const glassBladeA = new THREE.Mesh(gwGlassBladeGeo, archBurgundyGlassMat);
-      const glassBladeB = new THREE.Mesh(gwGlassBladeGeo, archAquaGlassMat);
-      glassBladeB.rotation.y = Math.PI / 2;
-      const bracketCage = new THREE.LineSegments(gwCageEdges, track(new THREE.LineBasicMaterial({ color: palette.ivoryWarm, transparent: true, opacity: 0.72 })));
-      const crownTrim = new THREE.Mesh(track(new THREE.BoxGeometry(0.24, 0.025, 0.24)), gwAccentMat);
-      crownTrim.position.y = 0.28;
-
-      const hitMesh = new THREE.Mesh(flowHitGeo, invisibleHitMat);
-      hitMesh.userData.interactiveObj = {
-        id: def.id,
-        kind: 'gateway',
-        system: def.system,
-        code: def.code,
-        title: def.title,
-        metric: def.metric,
-        detail: def.detail,
-        focusPos: def.pos,
-      };
-      interactiveMeshes.push(hitMesh);
-
-      const pylonSupport = new THREE.Mesh(track(new THREE.BoxGeometry(0.045, Math.abs(-1.45 - def.pos[1]), 0.045)), archDarkNavyMat);
-      pylonSupport.position.y = (-1.45 - def.pos[1]) * 0.5 - 0.14;
-
-      anchor.add(spindle, sleeveCore, glassBladeA, glassBladeB, bracketCage, crownTrim, hitMesh, pylonSupport);
-      midDepthGroup.add(anchor);
-      gateways.push({ def, anchor, sleeve: sleeveCore, stator1: glassBladeA, stator2: glassBladeB, crownTrim, gwAccentMat, basePos: [...def.pos] });
+      void (gwSpindleGeo, gwCageEdges, gwGlassBladeGeo, anchor);
     });
 
-    // Interconnected Execution Routing Conduits linking Flow Nodes <-> Gateways
     const execRouteMat = track(
-      new THREE.MeshStandardMaterial({
-        color: palette.champagne,
-        metalness: 0.88,
-        roughness: 0.22,
+      new THREE.LineBasicMaterial({
+        color: palette.navyDark,
         transparent: true,
-        opacity: 0.42,
+        opacity: 0.16,
       })
     );
-    const packetGeo = track(new THREE.SphereGeometry(0.026, 10, 10));
-    const packetTealMat = track(new THREE.MeshBasicMaterial({ color: palette.tealBright }));
-    const packetIvoryMat = track(new THREE.MeshBasicMaterial({ color: palette.ivory }));
     const execPackets = [];
 
-    const routingCoords = [
-      [ORDER_FLOW_DEFS[2].pos, GATEWAY_DEFS[0].pos],
-      [ORDER_FLOW_DEFS[2].pos, GATEWAY_DEFS[1].pos],
-      [ORDER_FLOW_DEFS[1].pos, GATEWAY_DEFS[1].pos],
-      [ORDER_FLOW_DEFS[0].pos, GATEWAY_DEFS[2].pos],
-      [GATEWAY_DEFS[0].pos, GATEWAY_DEFS[2].pos],
-      [GATEWAY_DEFS[1].pos, GATEWAY_DEFS[2].pos],
-    ];
-    routingCoords.forEach(([pA, pB], idx) => {
-      const a = new THREE.Vector3(...pA);
-      const b = new THREE.Vector3(...pB);
-      const mid = a.clone().lerp(b, 0.5);
-      mid.y += 0.8 + (idx % 3) * 0.32;
-      const curve = new THREE.CatmullRomCurve3([a, mid, b]);
-      midDepthGroup.add(
-        new THREE.Mesh(track(new THREE.TubeGeometry(curve, 36, 0.0085, 6, false)), execRouteMat)
-      );
-      for (let k = 0; k < 2; k++) {
-        const pkt = new THREE.Mesh(packetGeo, k === 0 ? packetTealMat : packetIvoryMat);
-        midDepthGroup.add(pkt);
-        execPackets.push({
-          mesh: pkt,
-          curve,
-          t: (idx * 0.14 + k * 0.5) % 1,
-          speed: 0.25 + (idx % 4) * 0.045,
-        });
+    const levelGuidesY = [-0.68, 0.18, 1.04];
+    const levelGuidesZ = [-2.6, -3.2, -3.8];
+    levelGuidesY.forEach((ly, idx) => {
+      const lz = levelGuidesZ[idx];
+      const leftPt = new THREE.Vector3(-8.5, ly, lz);
+      const rightPt = new THREE.Vector3(8.5, ly, lz);
+      const guideGeo = track(new THREE.BufferGeometry().setFromPoints([leftPt, rightPt]));
+      midDepthGroup.add(new THREE.Line(guideGeo, execRouteMat));
+
+      for (let x = -6; x <= 6; x += 2) {
+        const tickGeo = track(
+          new THREE.BufferGeometry().setFromPoints([
+            new THREE.Vector3(x, ly - 0.06, lz),
+            new THREE.Vector3(x, ly + 0.06, lz),
+          ])
+        );
+        midDepthGroup.add(new THREE.Line(tickGeo, execRouteMat));
       }
     });
 
@@ -1897,10 +1769,20 @@ export default function InteractiveQuantCore() {
     const tmpVec = new THREE.Vector3();
 
     let rafId = 0;
+    let disposed = false;
     let lastTs = performance.now();
+    let lastFrameWallTs = performance.now();
     let elapsed = 0;
+    let frameSeq = 0;
     let lastAutoWaveTs = 0;
     let autoWaveTurn = 0;
+    let isDocHidden = typeof document !== 'undefined' ? document.hidden : false;
+
+    // Adaptive >= 30 FPS watchdog: downgrade quality first, then cleanly fall back to static hero if GPU still < 30 FPS
+    let qualityTier = isLowTier ? 1 : 0; // 0 = full, 1 = reduced (no shadows, 1x DPR, half geometry cadence)
+    let warmupFrames = 10;
+    let perfSum = 0;
+    let perfCount = 0;
 
     const tierOffsets = [];
     let accOffset = 0;
@@ -1909,13 +1791,67 @@ export default function InteractiveQuantCore() {
       accOffset += t.count;
     });
 
+    // Precompute static per-candle coordinates and noise once outside the animation loop
+    const candleStatic = tierDefs.map((tier, tierIdx) => {
+      const denom = Math.max(tier.count - 1, 1);
+      return Array.from({ length: tier.count }, (_, i) => {
+        const u = i / denom;
+        return {
+          u,
+          cx: tier.xMin + u * (tier.xMax - tier.xMin),
+          cz: tier.zBase + Math.sin(u * Math.PI * 1.2 + tierIdx * 0.8) * tier.zWave,
+          noiseCandle: Math.sin(i * 12.9898 + tierIdx * 78.233) * 0.18,
+          domSin: Math.sin(u * 4.5 + tierIdx),
+        };
+      });
+    });
+
+    const handleVisibilityChange = () => {
+      isDocHidden = document.hidden;
+      if (!isDocHidden) {
+        lastTs = performance.now();
+        lastFrameWallTs = lastTs;
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
     const animate = (now) => {
+      if (disposed) return;
       rafId = requestAnimationFrame(animate);
-      if (!isVisible) return;
+      if (!isVisible || isDocHidden) return;
+
+      const wallDelta = now - lastFrameWallTs;
+      lastFrameWallTs = now;
+      if (wallDelta > 0 && wallDelta < 500) {
+        if (warmupFrames > 0) {
+          warmupFrames--;
+        } else {
+          perfSum += wallDelta;
+          perfCount++;
+          const thresholdCount = qualityTier === 0 ? 10 : 12;
+          if (perfCount >= thresholdCount) {
+            const avgMs = perfSum / perfCount;
+            perfSum = 0;
+            perfCount = 0;
+            if (qualityTier === 0 && avgMs > 28) {
+              qualityTier = 1;
+              renderer.shadowMap.enabled = false;
+              renderer.setPixelRatio(1);
+              warmupFrames = 6;
+            } else if (qualityTier === 1 && avgMs > 34) {
+              disposed = true;
+              cancelAnimationFrame(rafId);
+              if (onFallbackRef.current) onFallbackRef.current();
+              return;
+            }
+          }
+        }
+      }
 
       const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000));
       lastTs = now;
       elapsed += dt;
+      frameSeq++;
 
       smoothPointer.x += ((pointerInside ? pointerNDC.x : 0) - smoothPointer.x) * 0.075;
       smoothPointer.y += ((pointerInside ? pointerNDC.y : 0) - smoothPointer.y) * 0.075;
@@ -2054,16 +1990,16 @@ export default function InteractiveQuantCore() {
         });
       });
 
-      // Animate Candlesticks (Preserved OHLC Structure + Progressive Buying/Selling Dominance)
+      // Animate Candlesticks (in reduced qualityTier, update instance matrices every 2nd frame for smooth 30–60 fps headroom)
+      if (frameSeq <= 2 || qualityTier === 0 || (frameSeq & 1) === 0) {
       for (let tierIdx = 0; tierIdx < tierMeshes.length; tierIdx++) {
         const tm = tierMeshes[tierIdx];
         const tier = tm.tier;
         const baseGlobal = tierOffsets[tierIdx];
+        const pre = candleStatic[tierIdx];
 
         for (let i = 0; i < tier.count; i++) {
-          const u = i / Math.max(tier.count - 1, 1);
-          const cx = tier.xMin + u * (tier.xMax - tier.xMin);
-          const cz = tier.zBase + Math.sin(u * Math.PI * 1.2 + tierIdx * 0.8) * tier.zWave;
+          const { u, cx, cz, noiseCandle, domSin } = pre[i];
 
           const fluid = evaluateFluidHeightCPU(cx, cz, elapsed, trailState, rippleState);
           const fluidLift = fluid.h * 0.45;
@@ -2071,8 +2007,7 @@ export default function InteractiveQuantCore() {
           const macroTrend = Math.sin(u * 5.2 - elapsed * 0.18 + tierIdx * 1.1) * 0.62;
           const swing = Math.cos(u * 11.4 + elapsed * 0.25 + tierIdx * 0.7) * 0.32;
           const breakout = Math.pow(Math.max(0, Math.sin(u * 3.8 - elapsed * 0.19 + tierIdx * 0.9)), 2.2) * 0.92;
-          const noiseCandle = Math.sin(i * 12.9898 + tierIdx * 78.233) * 0.18;
-          const domWaveShift = dominance * (0.2 + 0.14 * Math.sin(u * 4.5 + tierIdx));
+          const domWaveShift = dominance * (0.2 + 0.14 * domSin);
 
           const basePrice = tier.baseY + (macroTrend + swing + breakout + noiseCandle) * tier.hMult + fluidLift + domWaveShift * 0.35;
           const barSeed = Math.sin(i * 4.31 + elapsed * 0.26 + tierIdx * 2.1);
@@ -2106,9 +2041,11 @@ export default function InteractiveQuantCore() {
             midClosePts[i].set(cx, closeY, cz);
           }
 
+          const bodyS = tier.wScale * hoverBoost;
+          const tallBodyH = Math.max(0.16, bodyH * 1.18);
           candleDummy.position.set(cx, bodyMidY, cz);
           candleDummy.rotation.set(fluid.shearZ * 0.35, 0, -fluid.shearX * 0.35);
-          candleDummy.scale.set(tier.wScale * hoverBoost, bodyH, tier.wScale * hoverBoost);
+          candleDummy.scale.set(bodyS, tallBodyH, bodyS);
           candleDummy.updateMatrix();
 
           if (isBull) {
@@ -2119,12 +2056,14 @@ export default function InteractiveQuantCore() {
             tm.bullBody.setMatrixAt(i, zeroDummyMatrix);
           }
 
+          tm.spine.setMatrixAt(i, candleDummy.matrix);
+
           candleDummy.position.set(cx, wickMidY, cz);
-          candleDummy.scale.set(tier.wScale * (isHovBar || isSelBar ? 1.25 : 1.0), wickH, tier.wScale);
+          candleDummy.scale.set(tier.wScale * (isHovBar || isSelBar ? 1.25 : 1.0), Math.max(wickH, tallBodyH + 0.16), tier.wScale);
           candleDummy.updateMatrix();
           tm.wick.setMatrixAt(i, candleDummy.matrix);
 
-          const volH = Math.max(0.12, Math.min(0.95, (bodyH * 0.55 + (upperShadow + lowerShadow) * 0.3) * tier.wScale * (1 + fluid.energy * 0.18)));
+          const volH = Math.max(0.14, Math.min(0.95, (tallBodyH * 0.52 + (upperShadow + lowerShadow) * 0.28) * tier.wScale * (1 + fluid.energy * 0.18)));
           candleDummy.position.set(cx, tier.yFloor + fluidLift * 0.5 + volH * 0.5, cz);
           candleDummy.rotation.set(0, 0, 0);
           candleDummy.scale.set(tier.wScale * hoverBoost, volH, tier.wScale * hoverBoost);
@@ -2133,17 +2072,19 @@ export default function InteractiveQuantCore() {
           tm.volume.setColorAt(i, isBull ? bullColColor : bearColColor);
 
           candleDummy.position.set(cx, wickMidY, cz);
-          candleDummy.scale.set(tier.wScale * 1.2, Math.max(bodyH + 0.3, wickH), tier.wScale * 1.2);
+          candleDummy.scale.set(tier.wScale * 1.2, Math.max(tallBodyH + 0.3, wickH), tier.wScale * 1.2);
           candleDummy.updateMatrix();
           tm.hitProxy.setMatrixAt(i, candleDummy.matrix);
         }
 
         tm.bullBody.instanceMatrix.needsUpdate = true;
         tm.bearBody.instanceMatrix.needsUpdate = true;
+        tm.spine.instanceMatrix.needsUpdate = true;
         tm.wick.instanceMatrix.needsUpdate = true;
         tm.volume.instanceMatrix.needsUpdate = true;
         tm.hitProxy.instanceMatrix.needsUpdate = true;
         if (tm.volume.instanceColor) tm.volume.instanceColor.needsUpdate = true;
+      }
       }
 
       // Sync SYSTEM D: Price Trajectory Curve + Interactive Waypoints
@@ -2196,45 +2137,15 @@ export default function InteractiveQuantCore() {
 
       const activeFlowBias = act?.kind === 'flow' ? (act.id === 'flow-buy' ? 'buy' : act.id === 'flow-sell' ? 'sell' : 'all') : null;
       streamConduits.forEach((sc) => {
-        const domSpeed = sc.bias === 'buy' ? 1.0 + Math.max(0, dominance) * 0.55 : 1.0 + Math.max(0, -dominance) * 0.55;
-        const boost = (activeFlowBias === 'all' || activeFlowBias === sc.bias ? 2.1 : 1.0 + Math.min(0.8, totalFluidEnergy * 0.15)) * domSpeed;
-        sc.t = (sc.t + sc.speed * boost * dt) % 1;
-        sc.curve.getPointAt(sc.t, sc.mesh.position);
-        const tangent = sc.curve.getTangentAt(sc.t, tmpVec);
-        sc.mesh.lookAt(sc.mesh.position.clone().add(tangent));
-
-        const t1 = (sc.t - 0.032 + 1) % 1;
-        sc.curve.getPointAt(t1, sc.trail1.position);
-        sc.trail1.lookAt(sc.trail1.position.clone().add(sc.curve.getTangentAt(t1, tmpVec)));
-
-        const t2 = (sc.t - 0.064 + 1) % 1;
-        sc.curve.getPointAt(t2, sc.trail2.position);
-        sc.trail2.lookAt(sc.trail2.position.clone().add(sc.curve.getTangentAt(t2, tmpVec)));
-
-        sc.tubeMat.emissiveIntensity = activeFlowBias === sc.bias ? 0.95 : 0.32 + domSpeed * 0.15;
+        const domBoost = sc.bias === 'buy' ? Math.max(0, dominance) : Math.max(0, -dominance);
+        const targetOpacity = activeFlowBias === sc.bias ? 0.62 : 0.24 + domBoost * 0.2;
+        sc.lineMat.opacity += (targetOpacity - sc.lineMat.opacity) * 0.08;
       });
 
-      // Animate SYSTEM E: Architectural Execution Gateways & Transaction Bursts
       burstEnergyRef.current = Math.max(0, burstEnergyRef.current - dt * 0.9);
-      const gwSpeedMult = 1.0 + burstEnergyRef.current + (act?.kind === 'gateway' ? 1.4 : 0);
-      gateways.forEach((gw) => {
-        const bf = evaluateFluidHeightCPU(gw.basePos[0], gw.basePos[2], elapsed, trailState, rippleState);
-        gw.anchor.position.y = gw.basePos[1] + bf.h * 0.28;
-        const isHov = hoveredObjId === gw.def.id;
-        const isAct = act?.id === gw.def.id;
-        gw.stator1.rotation.y += dt * 0.45 * gwSpeedMult;
-        gw.stator2.rotation.y -= dt * 0.38 * gwSpeedMult;
-        gw.crownTrim.position.y = 0.28 + Math.sin(elapsed * 2.2) * 0.025;
-        gw.sleeve.scale.lerp(tmpVec.set(isAct ? 1.28 : isHov ? 1.18 : 1.0, 1, isAct ? 1.28 : isHov ? 1.18 : 1.0), 0.12);
-        gw.gwAccentMat.emissiveIntensity = isAct ? 1.2 : isHov ? 0.85 : 0.4 + burstEnergyRef.current * 0.35;
-      });
-
-      const energyBoost = (1.0 + Math.min(1.6, totalFluidEnergy * 0.22)) * gwSpeedMult;
-      for (const ep of execPackets) {
-        ep.t = (ep.t + ep.speed * energyBoost * dt) % 1;
-        ep.curve.getPointAt(ep.t, ep.mesh.position);
-      }
-      execRouteMat.opacity += ((energyBoost > 1.35 ? 0.78 : 0.4) - execRouteMat.opacity) * 0.08;
+      const targetGuideOpacity = 0.14 + Math.min(0.14, totalFluidEnergy * 0.06);
+      execRouteMat.opacity += (targetGuideOpacity - execRouteMat.opacity) * 0.08;
+      void (execPackets, gateways);
 
       renderer.render(scene, camera);
     };
@@ -2242,9 +2153,11 @@ export default function InteractiveQuantCore() {
     rafId = requestAnimationFrame(animate);
 
     return () => {
+      disposed = true;
       cancelAnimationFrame(rafId);
       resizeObserver.disconnect();
       visObserver.disconnect();
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
       container.removeEventListener('pointermove', handlePointerMove);
       container.removeEventListener('pointerdown', handlePointerDown);
       window.removeEventListener('pointerup', handlePointerUp);
@@ -2256,7 +2169,7 @@ export default function InteractiveQuantCore() {
         container.removeChild(renderer.domElement);
       }
     };
-  }, [theme]);
+  }, []);
 
   return (
     <div className="relative w-full h-full select-none overflow-hidden">
@@ -2275,20 +2188,10 @@ export default function InteractiveQuantCore() {
         <div ref={containerRef} className="w-full h-full" />
       )}
 
-      {/* Left-edge readability vignette behind hero typography */}
+      {/* Left-edge readability vignette behind hero typography (stronger on narrow mobile viewports) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background:
-            theme === 'light'
-              ? 'linear-gradient(90deg, rgba(248,250,252,0.88) 0%, rgba(248,250,252,0.52) 36%, rgba(248,250,252,0.04) 68%, rgba(248,250,252,0) 100%)'
-              : theme === 'hunter'
-              ? 'linear-gradient(90deg, rgba(30,56,35,0.88) 0%, rgba(30,56,35,0.50) 38%, rgba(30,56,35,0.04) 70%, rgba(30,56,35,0) 100%)'
-              : theme === 'firmament'
-              ? 'linear-gradient(90deg, rgba(8,13,30,0.88) 0%, rgba(8,13,30,0.50) 38%, rgba(8,13,30,0.04) 70%, rgba(8,13,30,0) 100%)'
-              : 'linear-gradient(90deg, rgba(41,11,16,0.88) 0%, rgba(41,11,16,0.50) 38%, rgba(41,11,16,0.04) 70%, rgba(41,11,16,0) 100%)',
-        }}
+        className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#f8fafc]/95 via-[#f8fafc]/78 to-[#f8fafc]/10 sm:from-[#f8fafc]/88 sm:via-[#f8fafc]/52 sm:to-transparent"
       />
 
     </div>

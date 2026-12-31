@@ -1,125 +1,101 @@
-# Reverie Synaptic Pulse (RSP) — Full-Stack Platform
+# Qypulse
 
-> **"Systems • Strategy • Scale"**  
-> High-performance algorithmic trading infrastructure, IT consulting, and custom enterprise software development.  
-> Official Website: [reveriesynapticpulse.com](https://www.reveriesynapticpulse.com)
+> **Algorithmic Trading Software** — A Daughter Company of Reverie Synaptic Pulse (RSP)
+
+Qypulse is a React + Vite + Tailwind CSS web application presenting non-custodial algorithmic trading software, an interactive XAU/USD market chart backed by public Binance market streams, strategy yield simulation calculators, governance and legal disclosures, and a Formspree-powered contact workflow.
 
 ---
 
-## Architecture Overview
+## Architecture
 
-This repository contains the complete frontend and backend reconstruction of the Reverie Synaptic Pulse platform, engineered with high-frequency fintech aesthetics, glassmorphism, and live interactive modeling tools.
+The authoritative production website lives in `client/`.
 
+```text
+Qypulse/
+├── client/                        # Production Frontend (React 18 + Vite 5 + Tailwind CSS 3)
+│   ├── index.html                 # Vite HTML entry point
+│   ├── vite.config.js             # Vite build and dev server config (port 3000)
+│   ├── tailwind.config.js         # Tailwind theme configuration
+│   ├── postcss.config.js          # PostCSS configuration
+│   ├── package.json               # Client dependencies and scripts
+│   ├── public/                    # Public static assets
+│   │   ├── qypulse-favicon.png
+│   │   ├── qypulse-logo.png
+│   │   ├── qypulse-logo-icon.png
+│   │   └── qypulse-logo-text-mask.png
+│   └── src/
+│       ├── main.jsx               # React entry point
+│       ├── App.jsx                # Client-side router and layout shell
+│       ├── index.css              # Design system (light theme, liquid glass, typography)
+│       ├── context/
+│       │   └── ThemeContext.jsx   # Locks primary light theme
+│       ├── utils/
+│       │   └── api.js             # Formspree submission helper (contact + newsletter)
+│       ├── components/
+│       │   ├── Navbar.jsx
+│       │   ├── Footer.jsx
+│       │   ├── QypulseLogo.jsx
+│       │   ├── InteractiveQuantCore.jsx
+│       │   ├── LaunchCountdown.jsx
+│       │   ├── LiveTradingGraph.jsx
+│       │   ├── LegalLayout.jsx
+│       │   ├── Reveal.jsx
+│       │   ├── TradingLoadingScreen.jsx
+│       │   └── WhatsAppButton.jsx
+│       └── pages/
+│           ├── HomePage.jsx
+│           ├── AlgoTradingPage.jsx
+│           ├── ContactPage.jsx
+│           ├── PrivacyPolicyPage.jsx
+│           ├── CookiePolicyPage.jsx
+│           ├── TermsPage.jsx
+│           ├── RiskDisclosurePage.jsx
+│           └── TradingDisclaimerPage.jsx
+├── package.json                   # Root convenience scripts
+└── README.md
 ```
-RSP/
-├── client/                     # Frontend Application (React 18 + Vite + Tailwind CSS)
-│   ├── src/
-│   │   ├── components/
-│   │   │   ├── Navbar.jsx          # Dynamic glassmorphism nav with mobile drawer & active indicators
-│   │   │   ├── Footer.jsx          # Comprehensive footer with sitemap & newsletter engine
-│   │   │   ├── MarketTicker.jsx    # Live streaming market feed (auto-refreshing)
-│   │   │   └── WhatsAppButton.jsx  # Floating instant communication action (+91 93637 05613)
-│   │   ├── pages/
-│   │   │   ├── HomePage.jsx                # Full landing experience with 3 core pillars & methodology
-│   │   │   ├── AlgoTradingPage.jsx         # Algorithmic Trading with Performance Simulator
-│   │   │   ├── ITConsultingPage.jsx        # Enterprise infrastructure & full tech stack matrix
-│   │   │   ├── DigitalSolutionsPage.jsx    # Growth engine with Interactive ROI Modeler
-│   │   │   ├── ChallengePage.jsx           # 48-Hour Architecture Challenge & Application Gateway
-│   │   │   ├── AboutFounderPage.jsx        # Abishek S J profile, verified achievements & timeline
-│   │   │   ├── PortfolioPage.jsx           # Filterable institutional case studies & live stats
-│   │   │   ├── ContactPage.jsx             # Terminal-themed handshake protocol contact form
-│   │   │   ├── RiskDisclosurePage.jsx      # Non-custodial institutional risk disclosures
-│   │   │   ├── PrivacyPolicyPage.jsx       # Privacy protection protocols
-│   │   │   └── TermsPage.jsx               # Master service agreement & institutional terms
-│   │   ├── utils/
-│   │   │   └── api.js              # Resilient API communication client with fallback mocks
-│   │   ├── App.jsx                 # Single-page router with automatic scroll restoration
-│   │   └── index.css               # Cyberpunk & fintech dark glassmorphism design system
-│   ├── public/
-│   │   └── favicon.svg             # Custom RSP geometric brand glyph
-│   └── vite.config.js              # Port 3000, API proxy to :5000
-│
-└── server/                     # Backend API (Node.js + Express)
-    ├── data/                   # Persistent JSON datastores
-    │   ├── contacts.json           # Inquiries from Contact page
-    │   ├── challenges.json         # Submissions from 48-Hour Challenge
-    │   └── subscribers.json        # Newsletter subscribers
-    ├── index.js                # Express server with RESTful API endpoints & CORS
-    └── package.json
-```
 
 ---
 
-## Live Interactive Features
+## Active Routes
 
-1. **Interactive Strategy Performance Simulator** (`/algorithmic-trading-solutions`):
-   - Capital allocation slider ($10,000 to $1,000,000+)
-   - Risk profiles: Conservative (1.8 - 2.4 Sharpe), Balanced (2.2 - 2.8 Sharpe), Aggressive (2.6 - 3.2 Sharpe)
-   - Real-time projected annual yield, monthly return, win rate (68%-78%), and max drawdown calculations.
-
-2. **Inbound Pipeline ROI Modeler** (`/digital-solutions`):
-   - Monthly ad budget & targeted cost-per-lead (CPL) dynamically computing high-intent leads, closed accounts, and projected pipeline revenue.
-
-3. **48-Hour Architecture Intervention Gateway** (`/48-hour-challenge`):
-   - Interactive diagnosis form submitting company details, technical bottlenecks, and revenue tier to the backend.
-
-4. **Live Market Data Ticker**:
-   - Streaming quotes for `XAUUSD`, `EURUSD`, `GBPUSD`, `US30`, and `BTCUSD` updating continuously from the backend.
-
-5. **Terminal-themed Contact Handshake** (`/contact`):
-   - Structured protocol intake generating persistent server-side ticket IDs.
+| Path | Component | Purpose |
+| --- | --- | --- |
+| `/` | `HomePage` | Hero 3D visual, launch countdown, live XAU/USD chart, discipline pillars, and yield calculator |
+| `/algorithmic-trading-solutions` | `AlgoTradingPage` | Algorithmic trading architecture and performance simulator |
+| `/contact` | `ContactPage` | Formspree contact inquiry form and official channels |
+| `/privacy-policy` | `PrivacyPolicyPage` | Data protection and privacy disclosures |
+| `/cookie-policy` | `CookiePolicyPage` | Browser storage disclosures and local preference controls |
+| `/terms-and-conditions` (`/terms-of-service`) | `TermsPage` | Website terms of use |
+| `/risk-disclosure` | `RiskDisclosurePage` | Market, leverage, simulation, and technical risk disclosures |
+| `/trading-disclaimer` | `TradingDisclaimerPage` | Software-only purpose and non-advisory disclaimer |
 
 ---
 
-## Quickstart
+## External Integrations
 
-### Prerequisites
-- Node.js v18+ and npm installed.
+- **Form submissions:** Contact inquiries and newsletter subscriptions submit directly to Formspree (`https://formspree.io/f/xjyrjwvd`) via `client/src/utils/api.js`. No local backend server is required.
+- **Public market chart data:** `LiveTradingGraph.jsx` connects directly from the browser to public read-only Binance REST (`data-api.binance.vision`, `api.binance.com`) and WebSocket (`wss://data-stream.binance.vision/ws`, `wss://stream.binance.com:9443/ws`) endpoints.
+- **Typography:** Google Fonts (`Fraunces`, `Allura`, `Inter`) and CDNFonts (`Waldorf Astoria`).
 
-### 1. Start Backend API
+---
+
+## Scripts
+
+From the repository root (requires Node.js 18+ and npm):
+
 ```bash
-cd server
-npm install
-node index.js
-```
-*Backend runs on `http://localhost:5000` with automatic persistence in `server/data/`.*
-
-### 2. Start Frontend Application
-```bash
-cd client
-npm install
-npm run dev
-```
-*Frontend runs on `http://localhost:3000`.*
-
-### 3. Run Production Build
-```bash
-cd client
-npm run build
-npm run preview
+npm run install:client   # Install client dependencies
+npm run dev              # Start Vite dev server at http://localhost:3000
+npm run build            # Build production bundle into client/dist
+npm run preview          # Preview the production build locally
 ```
 
 ---
 
-## API Documentation
+## Relationship & Contact
 
-| Method | Endpoint | Description |
-|---|---|---|
-| `GET` | `/api/health` | Service health & telemetry |
-| `GET` | `/api/market-data` | Real-time synthetic market quotes with price deltas |
-| `GET` | `/api/case-studies` | Institutional case studies portfolio data |
-| `POST` | `/api/contact` | Submits inquiry; returns confirmation ticket ID |
-| `POST` | `/api/challenge` | Submits 48-hour challenge diagnostic application |
-| `POST` | `/api/newsletter` | Subscribes an email to the intelligence dispatch |
-| `GET` | `/api/admin/submissions` | Administrative view of all collected submissions |
-
----
-
-## Corporate Information
-
-- **Organization**: Reverie Synaptic Pulse (RSP)
-- **Founder**: Abishek S J
-- **Headquarters**: Erode, Tamil Nadu, India
-- **WhatsApp Support**: `+91 93637 05613`
-- **Email**: `admin@reveriesynapticpulse.com`
-- **Architecture Principle**: 100% Non-Custodial — Execution algorithmic software connecting directly to client broker accounts via encrypted API tokens.
+- **Brand:** Qypulse — A Daughter Company of Reverie Synaptic Pulse (RSP)
+- **Email:** `admin@reveriesynapticpulse.com`
+- **WhatsApp:** `+91 93637 05613`
+- **Operating Model:** 100% non-custodial software (does not accept client deposits or collect brokerage API credentials on this website)

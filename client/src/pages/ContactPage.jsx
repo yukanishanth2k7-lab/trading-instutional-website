@@ -75,26 +75,26 @@ export default function ContactPage() {
   };
 
   return (
-    <div className="relative pt-24 pb-24 bg-[#07090e] text-[#F5F5F0]">
+    <div className="relative pt-4 pb-16 sm:pt-24 sm:pb-24 bg-[#07090e] text-[#F5F5F0]">
       {/* Hero */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-16 relative z-10">
-        <div className="text-center max-w-3xl mx-auto mb-16">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-10 sm:pt-12 sm:pb-16 relative z-10">
+        <div className="text-center max-w-3xl mx-auto mb-8 sm:mb-16">
           <div className="cyber-badge inline-block mb-4">
             HANDSHAKE PROTOCOL // 4-HOUR RESPONSE SLA
           </div>
-          <h1 className="font-heading text-4xl sm:text-6xl font-black text-[#F5F5F0] tracking-tight leading-[1.1]">
+          <h1 className="font-heading text-[2rem] min-[360px]:text-4xl sm:text-6xl font-black text-[#F5F5F0] tracking-tight leading-[1.1]">
             Get in <span className="text-gradient-orange">Touch</span>
           </h1>
-          <p className="mt-6 text-lg text-[#A3A3A3] leading-relaxed font-light">
-            Tell us what you’re building (or fixing). Qypulse (a daughter company of Reverie Synaptic Pulse) responds within 4 business hours.
+          <p className="mt-4 sm:mt-6 text-base sm:text-lg text-[#A3A3A3] leading-relaxed font-light">
+            Tell us what you’re building or fixing so we can review your project requirements.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-12 items-start">
           {/* Left Column: Institutional Desk Profile & Contact Info */}
-          <div className="lg:col-span-5 space-y-6">
+          <div className="lg:col-span-5 space-y-5 sm:space-y-6">
             {/* Quantitative Desk Brief */}
-            <div className="liquid-panel p-6 rounded-2xl border border-[#93404A]/30 space-y-4">
+            <div className="liquid-panel p-4 sm:p-6 rounded-2xl border border-[#93404A]/30 space-y-4">
               <div className="flex items-center justify-between pb-3 border-b border-white/[0.08]">
                 <div className="flex items-center gap-2.5">
                   <div className="w-8 h-8 rounded-xl bg-[#93404A]/15 border border-[#93404A]/35 flex items-center justify-center text-[#82313B]">
@@ -132,7 +132,7 @@ export default function ContactPage() {
             </div>
 
             {/* Direct Connect Details */}
-            <div className="glass-card p-8 border border-white/10 space-y-6">
+            <div className="glass-card p-5 sm:p-8 border border-white/10 space-y-5 sm:space-y-6">
               <h3 className="font-heading text-xl font-bold text-[#F5F5F0]">
                 Ready to Scale?
               </h3>
@@ -147,7 +147,7 @@ export default function ContactPage() {
                     <div className="text-[#A3A3A3] text-[10px] uppercase">Official Email</div>
                     <a
                       href="mailto:admin@reveriesynapticpulse.com"
-                      className="text-[#F5F5F0] hover:text-[#82313B] transition-colors"
+                      className="text-[#F5F5F0] hover:text-[#82313B] transition-colors inline-flex items-center min-h-[40px] sm:min-h-0 text-[11px] min-[360px]:text-xs break-all sm:break-normal"
                     >
                       admin@reveriesynapticpulse.com
                     </a>
@@ -162,7 +162,7 @@ export default function ContactPage() {
                       href="https://wa.me/919363705613"
                       target="_blank"
                       rel="noreferrer"
-                      className="text-[#F5F5F0] hover:text-[#FFD166] transition-colors"
+                      className="text-[#F5F5F0] hover:text-[#FFD166] transition-colors inline-flex items-center min-h-[40px] sm:min-h-0"
                     >
                       +91 93637 05613
                     </a>
@@ -180,7 +180,7 @@ export default function ContactPage() {
                     href="https://www.linkedin.com/company/reverie-synaptic-pulse/"
                     target="_blank"
                     rel="noreferrer"
-                    className="p-2.5 rounded-xl glass-card border border-white/10 hover:border-[#0A66C2]/40 text-slate-300 hover:text-white flex items-center gap-2 transition-all group"
+                    className="p-2.5 min-h-[44px] rounded-xl glass-card border border-white/10 hover:border-[#0A66C2]/40 text-slate-300 hover:text-white flex items-center gap-2 transition-all group"
                   >
                     <Linkedin className="w-4 h-4 text-[#0A66C2] shrink-0" />
                     <span>LinkedIn</span>
@@ -189,7 +189,7 @@ export default function ContactPage() {
                     href="https://x.com/ReverieP81720"
                     target="_blank"
                     rel="noreferrer"
-                    className="p-2.5 rounded-xl glass-card border border-white/10 hover:border-white/40 text-slate-300 hover:text-white flex items-center gap-2 transition-all group"
+                    className="p-2.5 min-h-[44px] rounded-xl glass-card border border-white/10 hover:border-white/40 text-slate-300 hover:text-white flex items-center gap-2 transition-all group"
                   >
                     <Twitter className="w-4 h-4 text-white shrink-0" />
                     <span>X (Twitter)</span>
@@ -198,7 +198,7 @@ export default function ContactPage() {
                     href="https://www.instagram.com/reverie_synaptic_pulse"
                     target="_blank"
                     rel="noreferrer"
-                    className="p-2.5 rounded-xl glass-card border border-white/10 hover:border-[#E4405F]/40 text-slate-300 hover:text-white flex items-center gap-2 transition-all group"
+                    className="p-2.5 min-h-[44px] rounded-xl glass-card border border-white/10 hover:border-[#E4405F]/40 text-slate-300 hover:text-white flex items-center gap-2 transition-all group"
                   >
                     <Instagram className="w-4 h-4 text-[#E4405F] shrink-0" />
                     <span>Instagram</span>
@@ -207,7 +207,7 @@ export default function ContactPage() {
                     href="https://github.com/asj07"
                     target="_blank"
                     rel="noreferrer"
-                    className="p-2.5 rounded-xl glass-card border border-white/10 hover:border-[#93404A]/40 text-slate-300 hover:text-white flex items-center gap-2 transition-all group"
+                    className="p-2.5 min-h-[44px] rounded-xl glass-card border border-white/10 hover:border-[#93404A]/40 text-slate-300 hover:text-white flex items-center gap-2 transition-all group"
                   >
                     <Github className="w-4 h-4 text-[#93404A] shrink-0" />
                     <span>GitHub</span>
@@ -219,7 +219,7 @@ export default function ContactPage() {
 
           {/* Right Column: Handshake Protocol Form */}
           <div className="lg:col-span-7">
-            <div className="glass-card p-8 sm:p-10 border border-[#93404A]/30">
+            <div className="glass-card p-4 min-[380px]:p-6 sm:p-10 border border-[#93404A]/30">
               <div className="text-xs font-mono tracking-widest text-[#82313B] uppercase mb-2">
                 TRANSMISSION FORM
               </div>
@@ -254,7 +254,7 @@ export default function ContactPage() {
               <form onSubmit={handleSubmit} className="space-y-5">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                   <div>
-                    <label className="block text-xs font-mono text-[#A3A3A3] mb-1.5">
+                    <label htmlFor="name" className="block text-xs font-mono text-[#A3A3A3] mb-1.5">
                       Your Name *
                     </label>
                     <input
@@ -264,12 +264,12 @@ export default function ContactPage() {
                       required
                       value={formData.name}
                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                      className="w-full bg-[#050505] border border-white/10 rounded-lg px-4 py-3 text-sm text-[#F5F5F0] focus:outline-none focus:border-[#93404A]"
+                      className="w-full min-h-[46px] bg-[#050505] border border-white/10 rounded-lg px-4 py-3 text-base sm:text-sm text-[#F5F5F0] focus:outline-none focus:border-[#93404A]"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-mono text-[#A3A3A3] mb-1.5">
+                    <label htmlFor="email" className="block text-xs font-mono text-[#A3A3A3] mb-1.5">
                       Email Address *
                     </label>
                     <input
@@ -279,14 +279,14 @@ export default function ContactPage() {
                       required
                       value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                      className="w-full bg-[#050505] border border-white/10 rounded-lg px-4 py-3 text-sm text-[#F5F5F0] focus:outline-none focus:border-[#93404A]"
+                      className="w-full min-h-[46px] bg-[#050505] border border-white/10 rounded-lg px-4 py-3 text-base sm:text-sm text-[#F5F5F0] focus:outline-none focus:border-[#93404A]"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                   <div>
-                    <label className="block text-xs font-mono text-[#A3A3A3] mb-1.5">
+                    <label htmlFor="phone" className="block text-xs font-mono text-[#A3A3A3] mb-1.5">
                       Mobile / WhatsApp
                     </label>
                     <input
@@ -295,12 +295,12 @@ export default function ContactPage() {
                       type="tel"
                       value={formData.phone}
                       onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                      className="w-full bg-[#050505] border border-white/10 rounded-lg px-4 py-3 text-sm text-[#F5F5F0] focus:outline-none focus:border-[#93404A]"
+                      className="w-full min-h-[46px] bg-[#050505] border border-white/10 rounded-lg px-4 py-3 text-base sm:text-sm text-[#F5F5F0] focus:outline-none focus:border-[#93404A]"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-mono text-[#A3A3A3] mb-1.5">
+                    <label htmlFor="company" className="block text-xs font-mono text-[#A3A3A3] mb-1.5">
                       Company / Organization
                     </label>
                     <input
@@ -309,14 +309,14 @@ export default function ContactPage() {
                       type="text"
                       value={formData.company}
                       onChange={(e) => setFormData({ ...formData, company: e.target.value })}
-                      className="w-full bg-[#050505] border border-white/10 rounded-lg px-4 py-3 text-sm text-[#F5F5F0] focus:outline-none focus:border-[#93404A]"
+                      className="w-full min-h-[46px] bg-[#050505] border border-white/10 rounded-lg px-4 py-3 text-base sm:text-sm text-[#F5F5F0] focus:outline-none focus:border-[#93404A]"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                   <div>
-                    <label className="block text-xs font-mono text-[#A3A3A3] mb-1.5">
+                    <label htmlFor="service" className="block text-xs font-mono text-[#A3A3A3] mb-1.5">
                       Service Interest
                     </label>
                     <select
@@ -324,9 +324,9 @@ export default function ContactPage() {
                       name="service"
                       value={formData.service}
                       onChange={(e) => setFormData({ ...formData, service: e.target.value })}
-                      className="w-full bg-[#050505] border border-white/10 rounded-lg px-4 py-3 text-sm text-[#F5F5F0] focus:outline-none focus:border-[#93404A] font-mono text-xs"
+                      className="w-full min-h-[46px] bg-[#050505] border border-white/10 rounded-lg px-4 py-3 text-base sm:text-xs font-mono text-[#F5F5F0] focus:outline-none focus:border-[#93404A]"
                     >
-                      <option value=""></option>
+                      <option value="">Select a service...</option>
                       <option value="Algorithmic Trading EA & Systems">Algorithmic Trading (MT5 EA)</option>
                       <option value="General Strategic Consultation">General Strategic Consultation</option>
                     </select>
@@ -334,7 +334,7 @@ export default function ContactPage() {
 
                   <div>
                     <div className="flex justify-between items-center mb-1.5">
-                      <label className="block text-xs font-mono text-[#A3A3A3]">
+                      <label htmlFor="budget" className="block text-xs font-mono text-[#A3A3A3]">
                         Estimated Project Budget
                       </label>
                       {formData.budget === 'Custom' && (
@@ -348,9 +348,9 @@ export default function ContactPage() {
                       name="budget"
                       value={formData.budget}
                       onChange={(e) => setFormData({ ...formData, budget: e.target.value })}
-                      className="w-full bg-[#050505] border border-white/10 rounded-lg px-4 py-3 text-sm text-[#F5F5F0] focus:outline-none focus:border-[#93404A] font-mono text-xs"
+                      className="w-full min-h-[46px] bg-[#050505] border border-white/10 rounded-lg px-4 py-3 text-base sm:text-xs font-mono text-[#F5F5F0] focus:outline-none focus:border-[#93404A]"
                     >
-                      <option value=""></option>
+                      <option value="">Select estimated budget...</option>
                       <option value="₹50k - ₹2L">₹50,000 - ₹2 Lakhs ($600 - $2,500)</option>
                       <option value="₹2L - ₹6L">₹2 Lakhs - ₹6 Lakhs ($2,500 - $7,500)</option>
                       <option value="₹6L - ₹20L">₹6 Lakhs - ₹20 Lakhs ($7,500 - $25,000)</option>
@@ -360,12 +360,19 @@ export default function ContactPage() {
 
                     {formData.budget === 'Custom' && (
                       <div className="mt-2.5">
+                        <label htmlFor="customBudget" className="sr-only">
+                          Custom Budget Amount
+                        </label>
                         <input
+                          id="customBudget"
+                          name="customBudget"
+                          aria-label="Custom Budget Amount"
                           type="text"
                           required
+                          placeholder="e.g. $12,000 or ₹10 Lakhs"
                           value={customBudget}
                           onChange={(e) => setCustomBudget(e.target.value)}
-                          className="w-full bg-[#050505] border border-[#93404A]/50 rounded-lg px-4 py-2.5 text-sm text-[#F5F5F0] focus:outline-none focus:border-[#93404A] font-mono text-xs"
+                          className="w-full min-h-[46px] bg-[#050505] border border-[#93404A]/50 rounded-lg px-4 py-2.5 text-base sm:text-xs font-mono text-[#F5F5F0] focus:outline-none focus:border-[#93404A]"
                         />
                       </div>
                     )}
@@ -373,7 +380,7 @@ export default function ContactPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-mono text-[#A3A3A3] mb-1.5">
+                  <label htmlFor="message" className="block text-xs font-mono text-[#A3A3A3] mb-1.5">
                     Project Scope / Details *
                   </label>
                   <textarea
@@ -383,14 +390,14 @@ export default function ContactPage() {
                     rows={4}
                     value={formData.message}
                     onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                    className="w-full bg-[#050505] border border-white/10 rounded-lg px-4 py-3 text-sm text-[#F5F5F0] focus:outline-none focus:border-[#93404A]"
+                    className="w-full bg-[#050505] border border-white/10 rounded-lg px-4 py-3 text-base sm:text-sm text-[#F5F5F0] focus:outline-none focus:border-[#93404A]"
                   />
                 </div>
 
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="btn-orange-glow w-full py-4 rounded-xl text-white font-mono text-xs uppercase tracking-wider font-bold flex items-center justify-center gap-2 disabled:opacity-50"
+                  className="btn-orange-glow w-full min-h-[48px] px-4 sm:px-6 py-3.5 sm:py-4 rounded-xl text-white font-mono text-[11px] sm:text-xs uppercase tracking-wide sm:tracking-wider font-bold flex items-center justify-center gap-2 disabled:opacity-50"
                 >
                   {isSubmitting ? (
                     <>

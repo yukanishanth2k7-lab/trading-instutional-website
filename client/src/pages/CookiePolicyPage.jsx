@@ -53,7 +53,7 @@ export default function CookiePolicyPage({ navigate }) {
     >
       <LegalSection index="01" title="Overview of Cookies & Local Storage">
         <p>
-          This Cookie Policy explains how Qypulse (&ldquo;[Insert Registered Legal Entity Name]&rdquo;, a daughter company of Reverie Synaptic Pulse) uses browser storage and external resource connections when you visit this website. We keep browser storage minimal and do not deploy third-party advertising, behavioral profiling, or cross-site tracking cookies.
+          This draft describes browser storage and external services on the Qypulse website, a daughter company of Reverie Synaptic Pulse.
         </p>
       </LegalSection>
 
@@ -87,13 +87,13 @@ export default function CookiePolicyPage({ navigate }) {
 
       <LegalSection index="03" title="Functional External Connections">
         <p>
-          To render typography and stream public market chart ticks in the interface, your browser makes direct read-only requests to font CDNs (Google Fonts and CDNFonts) and public market data endpoints (Binance public market data APIs for XAU/USD chart visualization). These connections are purely functional and do not transmit account credentials or API keys.
+          Your browser contacts Google Fonts and CDNFonts to display typefaces. When the market chart loads, your browser also connects to TradingView for the embedded chart and Gold API for the separate price quote. Embedded services may apply their own browser storage settings.
         </p>
       </LegalSection>
 
       <LegalSection index="04" title="Your Cookie & Storage Controls">
         <p>
-          Because optional analytics and marketing trackers are not used on this site, only strictly necessary local storage is active. You may confirm or clear your local storage preference below, or manage storage directly via your browser settings.
+          You may confirm or clear your saved Qypulse preference below. Use your browser settings to manage storage for third-party services.
         </p>
 
         <div className="legal-callout-navy rounded-md p-5 space-y-3.5 mt-2">
@@ -116,18 +116,18 @@ export default function CookiePolicyPage({ navigate }) {
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
               <button
                 type="button"
                 onClick={handleSaveNecessaryOnly}
-                className="px-4 py-2 rounded bg-[#93404A] hover:bg-[#a64b56] text-white font-mono text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer"
+                className="flex-1 sm:flex-none min-h-[44px] px-4 py-2.5 rounded bg-[#93404A] hover:bg-[#a64b56] text-white theme-keep-white font-mono text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer"
               >
                 Acknowledge &amp; Save
               </button>
               <button
                 type="button"
                 onClick={handleResetConsent}
-                className="px-3.5 py-2 rounded border border-[#FFF0DC]/25 text-[#FFF0DC] hover:bg-white/10 font-mono text-xs inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                className="min-h-[44px] px-4 py-2.5 rounded border border-[#FFF0DC]/25 text-[#FFF0DC] hover:bg-white/10 font-mono text-xs inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>Reset</span>
@@ -136,8 +136,11 @@ export default function CookiePolicyPage({ navigate }) {
           </div>
 
           {statusMessage && (
-            <div className="flex items-center gap-2 text-xs font-mono text-emerald-300">
-              <CheckCircle2 className="w-4 h-4 shrink-0" />
+            <div
+              className="flex items-center gap-2 text-xs font-mono"
+              style={{ color: '#6ee7b7' }}
+            >
+              <CheckCircle2 className="w-4 h-4 shrink-0" style={{ color: '#6ee7b7' }} />
               <span>{statusMessage}</span>
             </div>
           )}
@@ -152,8 +155,7 @@ export default function CookiePolicyPage({ navigate }) {
             className="text-[#82313B] underline hover:text-[#93404A]"
           >
             admin@reveriesynapticpulse.com
-          </a>{' '}
-          or addressed to [Insert Registered Office Address].
+          </a>.
         </p>
       </LegalSection>
     </LegalLayout>

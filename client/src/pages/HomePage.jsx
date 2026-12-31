@@ -1,32 +1,174 @@
-import React, { useState } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import {
   ArrowRight,
   Zap,
-  TrendingUp,
   Cpu,
   Network,
   ShieldCheck,
   Layers,
-  Code2,
-  Sliders,
   ChevronRight,
-  Activity,
-  Radio,
-  MapPin,
   CheckCircle2,
   Terminal,
-  Send,
-  Sparkles
+  Send
 } from 'lucide-react';
 import LiveTradingGraph from '../components/LiveTradingGraph';
-import InteractiveQuantCore from '../components/InteractiveQuantCore';
 import LaunchCountdown from '../components/LaunchCountdown';
 import Reveal from '../components/Reveal';
+import { useGlidingIndicator } from '../utils/useGlidingIndicator';
+
+const InteractiveQuantCore = lazy(() => import('../components/InteractiveQuantCore'));
+
+function HeroAmbientFallback() {
+  return (
+    <div
+      aria-hidden="true"
+      className="w-full h-full relative overflow-hidden"
+      style={{
+        background:
+          'radial-gradient(64% 58% at 74% 48%, rgba(15, 118, 110, 0.13) 0%, rgba(147, 64, 74, 0.06) 46%, rgba(242, 244, 248, 0.98) 100%)',
+      }}
+    >
+      <div
+        className="absolute inset-0 opacity-45"
+        style={{
+          backgroundImage:
+            'linear-gradient(to right, rgba(30, 41, 59, 0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(30, 41, 59, 0.06) 1px, transparent 1px)',
+          backgroundSize: '48px 48px',
+        }}
+      />
+      <svg
+        viewBox="0 0 1200 720"
+        preserveAspectRatio="xMidYMid slice"
+        className="hidden sm:block absolute inset-0 w-full h-full opacity-55"
+      >
+        <defs>
+          <linearGradient id="qp-fallback-curve" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="rgba(15, 118, 110, 0)" />
+            <stop offset="45%" stopColor="rgba(15, 118, 110, 0.35)" />
+            <stop offset="100%" stopColor="rgba(147, 64, 74, 0.42)" />
+          </linearGradient>
+        </defs>
+        <path
+          d="M0 540 C220 510, 340 430, 520 420 C690 410, 770 290, 960 250 C1070 226, 1140 190, 1200 170"
+          fill="none"
+          stroke="url(#qp-fallback-curve)"
+          strokeWidth="2"
+        />
+        <path
+          d="M0 590 C240 570, 400 500, 620 480 C820 462, 950 365, 1200 310"
+          fill="none"
+          stroke="rgba(30, 41, 59, 0.10)"
+          strokeWidth="1"
+          strokeDasharray="6 6"
+        />
+      </svg>
+      <div
+        className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#f2f4f8]/95 via-[#f2f4f8]/75 to-transparent sm:from-[#f8fafc]/90 sm:via-[#f8fafc]/52 sm:to-transparent"
+      />
+    </div>
+  );
+}
+
+let cachedSoftwareGpu = null;
+function isSoftwareOrWeakGpu() {
+  if (cachedSoftwareGpu !== null) return cachedSoftwareGpu;
+  try {
+    const c = document.createElement('canvas');
+    const gl = c.getContext('webgl2') || c.getContext('webgl');
+    if (!gl) {
+      cachedSoftwareGpu = true;
+      return true;
+    }
+    const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+    const rendererStr = String(
+      (dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)) || ''
+    );
+    const lose = gl.getExtension('WEBGL_lose_context');
+    if (lose) lose.loseContext();
+    cachedSoftwareGpu = /swiftshader|llvmpipe|software|subzero|basic render|warp|offscreen/i.test(
+      rendererStr
+    );
+    return cachedSoftwareGpu;
+  } catch {
+    cachedSoftwareGpu = true;
+    return true;
+  }
+}
+
+function shouldSkipHeavyWebGL() {
+  if (typeof window === 'undefined') return true;
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    return true;
+  }
+  const nav = window.navigator;
+  if (nav?.connection?.saveData) return true;
+  if (nav?.connection?.effectiveType === '2g' || nav?.connection?.effectiveType === 'slow-2g') {
+    return true;
+  }
+  if (typeof nav?.deviceMemory === 'number' && nav.deviceMemory <= 2) return true;
+  if (typeof nav?.hardwareConcurrency === 'number' && nav.hardwareConcurrency <= 2) return true;
+  if (isSoftwareOrWeakGpu()) return true;
+  return false;
+}
 
 export default function HomePage({ navigate }) {
+  // Defer heavy WebGL scene cleanly past initial paint; keep lightweight architectural backdrop on low-spec/software-GPU/reduced-motion devices
+  const [mountQuantCore, setMountQuantCore] = useState(false);
+  const [webglFallbackLocked, setWebglFallbackLocked] = useState(false);
+
+  useEffect(() => {
+    if (webglFallbackLocked || shouldSkipHeavyWebGL()) return undefined;
+    let cancelled = false;
+    let idleId = null;
+    let timerId = null;
+    let safetyId = null;
+    let observer = null;
+
+    const scheduleIdleMount = () => {
+      if (cancelled) return;
+      const trigger = () => {
+        if (!cancelled) setMountQuantCore(true);
+      };
+      if (typeof window.requestIdleCallback === 'function') {
+        idleId = window.requestIdleCallback(trigger, { timeout: 300 });
+      } else {
+        timerId = window.setTimeout(trigger, 60);
+      }
+    };
+
+    if (document.documentElement.classList.contains('qypulse-launching')) {
+      observer = new MutationObserver(() => {
+        if (!document.documentElement.classList.contains('qypulse-launching')) {
+          if (observer) observer.disconnect();
+          if (safetyId !== null) window.clearTimeout(safetyId);
+          scheduleIdleMount();
+        }
+      });
+      observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+      safetyId = window.setTimeout(() => {
+        if (observer) observer.disconnect();
+        scheduleIdleMount();
+      }, 2400);
+    } else {
+      scheduleIdleMount();
+    }
+
+    return () => {
+      cancelled = true;
+      if (observer) observer.disconnect();
+      if (safetyId !== null) window.clearTimeout(safetyId);
+      if (idleId !== null && typeof window.cancelIdleCallback === 'function') {
+        window.cancelIdleCallback(idleId);
+      }
+      if (timerId !== null) window.clearTimeout(timerId);
+    };
+  }, [webglFallbackLocked]);
+
   // Strategy Simulator State (Section 3)
   const [capital, setCapital] = useState(50000);
   const [riskTier, setRiskTier] = useState('balanced'); // conservative, balanced, aggressive
+  const { containerRef: riskTrayRef, setItemRef: setRiskItemRef, indicator: riskIndicator } =
+    useGlidingIndicator(riskTier);
 
   // Risk profile calculations
   const riskConfigs = {
@@ -44,15 +186,26 @@ export default function HomePage({ navigate }) {
   };
 
   return (
-    <div className="relative bg-[#050505] text-[#F5F5F0] overflow-hidden">
+    <div className="relative bg-[#050505] text-[#F5F5F0] overflow-x-clip">
       
       {/* ========================================================================= */}
       {/* SECTION 1: THE LIVING INTELLIGENCE UNIVERSE (FULL-BLEED 3D ENVIRONMENT)   */}
       {/* ========================================================================= */}
-      <section className="relative min-h-[680px] sm:min-h-[720px] lg:min-h-[720px] flex items-center pt-24 pb-12 sm:pt-28 sm:pb-16 lg:pt-44 lg:pb-10 bg-[#07090e] overflow-hidden">
-        {/* Expansive Full-Bleed 3D WebGL Environment */}
-        <div className="absolute inset-0 z-0">
-          <InteractiveQuantCore />
+      <section className="relative min-h-0 sm:min-h-[720px] lg:min-h-[720px] flex items-center pt-3 pb-12 sm:pt-28 sm:pb-16 lg:pt-44 lg:pb-10 bg-[#07090e] overflow-hidden">
+        {/* Expansive Full-Bleed 3D WebGL Environment (lazy + idle-deferred, static fallback on low-spec/software-GPU/reduced-motion) */}
+        <div className="hero-canvas-reveal absolute inset-0 z-0">
+          {mountQuantCore && !webglFallbackLocked ? (
+            <Suspense fallback={<HeroAmbientFallback />}>
+              <InteractiveQuantCore
+                onFallback={() => {
+                  setWebglFallbackLocked(true);
+                  setMountQuantCore(false);
+                }}
+              />
+            </Suspense>
+          ) : (
+            <HeroAmbientFallback />
+          )}
         </div>
 
         {/* Subtle refractive top edge highlight */}
@@ -60,7 +213,7 @@ export default function HomePage({ navigate }) {
 
         {/* Upper-Right Launch Countdown Overlay (stays clear of 3D visualization & preserves left hero column) */}
         <div className="hidden lg:block absolute top-4 inset-x-0 z-20 pointer-events-none">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-end">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-end animate-hero-enter" style={{ animationDelay: '140ms' }}>
             <LaunchCountdown />
           </div>
         </div>
@@ -69,7 +222,7 @@ export default function HomePage({ navigate }) {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full relative z-10 pointer-events-none">
           <div className="text-left flex flex-col items-start">
             {/* Master Headline */}
-            <h1 className="hero-anton-heading pointer-events-auto select-text animate-hero-enter text-4xl sm:text-5xl lg:text-[3.75rem] xl:text-[4.25rem] font-black font-heading tracking-tight text-[#F8FAFC] leading-[1.08] max-w-full lg:max-w-[780px]" style={{ animationDelay: '90ms' }}>
+            <h1 className="hero-anton-heading pointer-events-auto select-text animate-hero-enter text-[1.9rem] min-[360px]:text-4xl sm:text-5xl lg:text-[3.75rem] xl:text-[4.25rem] font-black font-heading tracking-tight text-[#F8FAFC] leading-[1.08] max-w-full lg:max-w-[780px]" style={{ animationDelay: '90ms' }}>
               Quantitative Intelligence <br />
               <span className="text-gradient-orange">
                 Engineered for Institutional Scale
@@ -77,22 +230,22 @@ export default function HomePage({ navigate }) {
             </h1>
 
             {/* Restrained Subtitle */}
-            <p className="pointer-events-auto select-text animate-hero-enter mt-2.5 max-w-lg text-sm sm:text-base text-slate-300 leading-relaxed font-light" style={{ animationDelay: '160ms' }}>
+            <p className="pointer-events-auto select-text animate-hero-enter mt-2 sm:mt-2.5 max-w-lg text-[13.5px] sm:text-base text-slate-300 leading-snug sm:leading-relaxed font-light" style={{ animationDelay: '160ms' }}>
               Qypulse — the daughter company of Reverie Synaptic Pulse (RSP) — builds institutional algorithmic trading software, AI automation systems, and custom software that help traders and SMBs across India operate faster, reduce manual work, and scale with confidence.
             </p>
 
             {/* Action CTAs */}
-            <div className="pointer-events-auto animate-hero-enter max-w-lg flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 mt-5 w-full sm:w-auto" style={{ animationDelay: '220ms' }}>
+            <div className="pointer-events-auto animate-hero-enter max-w-lg flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3.5 mt-3.5 sm:mt-5 w-full sm:w-auto" style={{ animationDelay: '220ms' }}>
               <button
                 onClick={() => handleNav('/contact')}
-                className="group btn-orange-glow px-8 py-3.5 rounded-full font-mono font-bold text-xs tracking-widest uppercase flex items-center justify-center gap-2.5 cursor-pointer"
+                className="group btn-orange-glow min-h-[44px] px-8 py-3 sm:py-3.5 rounded-full font-mono font-bold text-xs tracking-widest uppercase flex items-center justify-center gap-2.5 cursor-pointer"
               >
                 <span>Initiate Protocol</span>
                 <ArrowRight className="w-4 h-4 text-white transition-transform duration-200 group-hover:translate-x-0.5" />
               </button>
               <button
                 onClick={() => handleNav('/algorithmic-trading-solutions')}
-                className="group px-7 py-3.5 rounded-full liquid-pill text-[#F8FAFC] hover:text-[#82313B] font-mono text-xs tracking-wider uppercase flex items-center justify-center gap-2 cursor-pointer"
+                className="group min-h-[44px] px-7 py-3 sm:py-3.5 rounded-full liquid-pill text-[#F8FAFC] hover:text-[#82313B] font-mono text-xs tracking-wider uppercase flex items-center justify-center gap-2 cursor-pointer"
               >
                 <span>Explore Algo Models</span>
                 <ChevronRight className="w-4 h-4 text-[#93404A] transition-transform duration-200 group-hover:translate-x-0.5" />
@@ -100,26 +253,26 @@ export default function HomePage({ navigate }) {
             </div>
 
             {/* Institutional Telemetry Row */}
-            <div className="pointer-events-auto max-w-lg grid grid-cols-3 gap-3 mt-5 w-full">
-              <div className="animate-hero-enter glass-card p-3.5 rounded-2xl text-left hover:border-[#93404A]/45" style={{ animationDelay: '280ms' }}>
-                <div className="text-[9px] font-mono text-slate-400 uppercase tracking-widest">Execution</div>
-                <div className="text-lg sm:text-xl font-black font-heading text-[#93404A] mt-0.5">&lt; 12ms</div>
-                <div className="text-[9px] font-mono text-[#82313B] mt-0.5">FIX 4.4</div>
+            <div className="pointer-events-auto max-w-lg grid grid-cols-3 gap-2 sm:gap-3 mt-3.5 sm:mt-5 w-full">
+              <div className="animate-hero-enter glass-card min-w-0 p-2 min-[360px]:p-3 sm:p-3.5 rounded-2xl text-left hover:border-[#93404A]/45" style={{ animationDelay: '280ms' }}>
+                <div className="text-[8.5px] min-[360px]:text-[9px] font-mono text-slate-400 uppercase tracking-tight min-[360px]:tracking-widest whitespace-nowrap">Platform</div>
+                <div className="text-[15px] min-[360px]:text-lg sm:text-xl font-black font-heading text-[#93404A] mt-0.5 whitespace-nowrap">MT5</div>
+                <div className="text-[8px] min-[360px]:text-[9px] font-mono text-[#82313B] mt-0.5 whitespace-nowrap">Expert Advisors</div>
               </div>
-              <div className="animate-hero-enter glass-card p-3.5 rounded-2xl text-left hover:border-[#93404A]/45" style={{ animationDelay: '340ms' }}>
-                <div className="text-[9px] font-mono text-slate-400 uppercase tracking-widest">Custody</div>
-                <div className="text-lg sm:text-xl font-black font-heading text-[#93404A] mt-0.5">100%</div>
-                <div className="text-[9px] font-mono text-[#82313B] mt-0.5">Non-Custodial</div>
+              <div className="animate-hero-enter glass-card min-w-0 p-2 min-[360px]:p-3 sm:p-3.5 rounded-2xl text-left hover:border-[#93404A]/45" style={{ animationDelay: '340ms' }}>
+                <div className="text-[8.5px] min-[360px]:text-[9px] font-mono text-slate-400 uppercase tracking-tight min-[360px]:tracking-widest whitespace-nowrap">Custody</div>
+                <div className="text-[15px] min-[360px]:text-lg sm:text-xl font-black font-heading text-[#93404A] mt-0.5 whitespace-nowrap">100%</div>
+                <div className="text-[8px] min-[360px]:text-[9px] font-mono text-[#82313B] mt-0.5 tracking-tight sm:tracking-normal whitespace-nowrap">Non-Custodial</div>
               </div>
-              <div className="animate-hero-enter glass-card p-3.5 rounded-2xl text-left hover:border-[#93404A]/45" style={{ animationDelay: '400ms' }}>
-                <div className="text-[9px] font-mono text-slate-400 uppercase tracking-widest">Win Rate</div>
-                <div className="text-lg sm:text-xl font-black font-heading text-[#93404A] mt-0.5">89.4%</div>
-                <div className="text-[9px] font-mono text-[#82313B] mt-0.5">Volume Delta</div>
+              <div className="animate-hero-enter glass-card min-w-0 p-2 min-[360px]:p-3 sm:p-3.5 rounded-2xl text-left hover:border-[#93404A]/45" style={{ animationDelay: '400ms' }}>
+                <div className="text-[8.5px] min-[360px]:text-[9px] font-mono text-slate-400 uppercase tracking-tight min-[360px]:tracking-widest whitespace-nowrap">Development</div>
+                <div className="text-[15px] min-[360px]:text-lg sm:text-xl font-black font-heading text-[#93404A] mt-0.5 whitespace-nowrap">MQL5</div>
+                <div className="text-[8px] min-[360px]:text-[9px] font-mono text-[#82313B] mt-0.5 tracking-tight sm:tracking-normal whitespace-nowrap">Custom Rules</div>
               </div>
             </div>
           </div>
 
-          <div className="lg:hidden mt-8">
+          <div className="lg:hidden mt-3.5 sm:mt-8 animate-hero-enter" style={{ animationDelay: '200ms' }}>
             <LaunchCountdown />
           </div>
         </div>
@@ -133,7 +286,7 @@ export default function HomePage({ navigate }) {
       {/* ========================================================================= */}
       {/* SECTION 2: INTRODUCTION SECTION WITH CONTEXTUAL DISCIPLINE PILLARS */}
       {/* ========================================================================= */}
-      <section className="py-24 border-t border-white/[0.08] bg-[#090b10] relative z-10" style={{ contain: 'layout style' }}>
+      <section className="py-14 sm:py-24 border-t border-white/[0.08] bg-[#090b10] relative z-10 cv-auto" style={{ contain: 'layout style' }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
           <Reveal className="text-center max-w-3xl mx-auto mb-16 space-y-3">
@@ -210,7 +363,7 @@ export default function HomePage({ navigate }) {
       {/* ========================================================================= */}
       {/* SECTION 3: INTERACTIVE FEATURE SECTION (SIMULATOR + ROI MODELER) */}
       {/* ========================================================================= */}
-      <section className="py-24 border-t border-white/[0.08] bg-[#07090e] relative z-10" style={{ contain: 'layout style' }}>
+      <section className="py-14 sm:py-24 border-t border-white/[0.08] bg-[#07090e] relative z-10 cv-auto" style={{ contain: 'layout style' }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
           <Reveal className="text-center max-w-3xl mx-auto mb-16 space-y-3">
@@ -226,21 +379,44 @@ export default function HomePage({ navigate }) {
           <Reveal delay={80} className="max-w-3xl mx-auto">
             
             {/* Feature 1: Strategy Performance Simulator (Context: Financial Returns / Emerald & Amber) */}
-            <div className="glass-card p-8 sm:p-10 rounded-3xl border border-white/10 hover:border-emerald-500/30">
-              <div className="flex justify-between items-center mb-6 pb-4 border-b border-white/10">
+            <div className="glass-card p-5 sm:p-10 rounded-3xl border border-white/10 hover:border-emerald-500/30">
+              <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-6 pb-4 border-b border-white/10">
                 <div>
                   <span className="text-[10px] font-mono uppercase tracking-wider text-emerald-400 font-bold">MODEL 01 // QUANTITATIVE ENVELOPE</span>
                   <h3 className="text-2xl font-bold text-[#F8FAFC] font-heading mt-0.5">Strategy Yield Calculator</h3>
                 </div>
-                <div className="flex gap-1 p-1 rounded-full liquid-tray">
+                <div ref={riskTrayRef} className="relative w-full sm:w-auto grid grid-cols-3 sm:inline-flex gap-1 p-1 rounded-full liquid-tray">
+                  <span
+                    aria-hidden="true"
+                    className={`gliding-tab-indicator ${
+                      riskIndicator.animate ? 'gliding-tab-indicator--animated' : ''
+                    }`}
+                    style={{
+                      width: `${riskIndicator.width}px`,
+                      height: `${riskIndicator.height}px`,
+                      transform: `translate3d(${riskIndicator.left}px, ${riskIndicator.top}px, 0)`,
+                      opacity: riskIndicator.visible ? 1 : 0,
+                    }}
+                  >
+                    <span
+                      className={`block w-full h-full rounded-full bg-[#93404A] inset-pill-active ${
+                        riskIndicator.moveSeq > 0
+                          ? riskIndicator.moveSeq % 2 === 1
+                            ? 'liquid-squish-a'
+                            : 'liquid-squish-b'
+                          : ''
+                      }`}
+                    />
+                  </span>
                   {['conservative', 'balanced', 'aggressive'].map((tier) => (
                     <button
                       key={tier}
+                      ref={setRiskItemRef(tier)}
                       onClick={() => setRiskTier(tier)}
-                      className={`inset-nav-tab px-3.5 py-1.5 rounded-full text-xs font-mono uppercase cursor-pointer ${
+                      className={`inset-nav-tab liquid-toggle-btn relative z-[1] min-h-[44px] sm:min-h-0 flex items-center justify-center px-1.5 min-[360px]:px-2 sm:px-3.5 py-2 sm:py-1.5 rounded-full text-[9.5px] min-[360px]:text-[10px] sm:text-xs font-mono uppercase whitespace-nowrap cursor-pointer ${
                         riskTier === tier
-                          ? 'bg-[#93404A] text-white font-bold inset-pill-active'
-                          : 'text-slate-400 hover:text-white hover:bg-white/25'
+                          ? 'text-white theme-keep-white font-bold'
+                          : 'text-slate-400 hover:text-white'
                       }`}
                     >
                       {tier}
@@ -252,11 +428,12 @@ export default function HomePage({ navigate }) {
               <div className="space-y-6">
                 <div>
                   <div className="flex flex-wrap justify-between items-center gap-2 mb-2">
-                    <label className="text-xs font-mono text-slate-400 uppercase tracking-wider">Capital Allocation</label>
+                    <label htmlFor="home-capital-input" className="text-xs font-mono text-slate-400 uppercase tracking-wider">Capital Allocation</label>
                     {/* Custom integer input box */}
-                    <div className="inset-field flex items-center gap-1.5 rounded-lg px-2.5 py-1 border">
+                    <div className="inset-field flex items-center gap-1.5 min-h-[44px] sm:min-h-0 rounded-lg px-2.5 py-0 sm:py-1 border">
                       <span className="text-xs font-mono text-[#82313B] font-bold">$</span>
                       <input
+                        id="home-capital-input"
                         type="number"
                         min="1000"
                         step="1000"
@@ -266,13 +443,15 @@ export default function HomePage({ navigate }) {
                           setCapital(isNaN(val) ? 0 : Math.max(0, val));
                         }}
                         placeholder="Custom value"
-                        className="w-28 bg-transparent text-right font-mono font-bold text-sm text-[#F8FAFC] focus:outline-none"
+                        className="w-28 min-h-[42px] sm:min-h-0 py-1.5 sm:py-0 bg-transparent text-right font-mono font-bold text-base sm:text-sm text-[#F8FAFC] focus:outline-none"
                       />
                       <span className="text-[10px] font-mono text-slate-500">USD</span>
                     </div>
                   </div>
 
                   <input
+                    id="home-capital-range"
+                    aria-label="Capital allocation slider"
                     type="range"
                     min="10000"
                     max="500000"
@@ -283,28 +462,30 @@ export default function HomePage({ navigate }) {
                   />
                   <div className="flex justify-between text-[10px] font-mono text-slate-500 mt-1">
                     <span>$10k</span>
-                    <span>$100k</span>
-                    <span>$250k</span>
+                    <span>$175k</span>
+                    <span>$340k</span>
                     <span>$500k+</span>
                   </div>
 
                   {/* Preset and custom choice buttons */}
-                  <div className="flex items-center gap-1.5 mt-2.5 flex-wrap">
-                    <span className="text-[10px] font-mono text-slate-500 uppercase tracking-wider mr-1">Presets:</span>
-                    {[25000, 50000, 100000, 250000, 500000].map((preset) => (
-                      <button
-                        key={preset}
-                        type="button"
-                        onClick={() => setCapital(preset)}
-                        className={`inset-nav-tab px-2.5 py-1 rounded-md text-[10px] font-mono cursor-pointer ${
-                          capital === preset
-                            ? 'bg-[#93404A]/20 text-[#82313B] border border-[#93404A]/40 font-bold shadow-[inset_0_1.5px_4px_rgba(147,64,74,0.16),inset_0_-1px_0_rgba(255,255,255,0.7)]'
-                            : 'bg-white/15 text-slate-400 hover:text-white hover:bg-white/30 border border-black/10 shadow-[inset_0_1.5px_3px_rgba(15,23,42,0.07),inset_0_-1px_0_rgba(255,255,255,0.65)]'
-                        }`}
-                      >
-                        ${preset >= 1000 ? `${preset / 1000}k` : preset}
-                      </button>
-                    ))}
+                  <div className="mt-3 sm:mt-2.5 flex flex-col sm:flex-row sm:items-center gap-1.5">
+                    <span className="text-[10px] font-mono text-slate-500 uppercase tracking-wider sm:mr-1">Presets:</span>
+                    <div className="grid grid-cols-5 sm:flex sm:flex-wrap gap-1.5">
+                      {[25000, 50000, 100000, 250000, 500000].map((preset) => (
+                        <button
+                          key={preset}
+                          type="button"
+                          onClick={() => setCapital(preset)}
+                          className={`inset-nav-tab min-h-[44px] sm:min-h-0 flex items-center justify-center px-1 sm:px-2.5 py-2 sm:py-1 rounded-md text-[10px] font-mono cursor-pointer whitespace-nowrap ${
+                            capital === preset
+                              ? 'bg-[#93404A]/20 text-[#82313B] border border-[#93404A]/40 font-bold shadow-[inset_0_1.5px_4px_rgba(147,64,74,0.16),inset_0_-1px_0_rgba(255,255,255,0.7)]'
+                              : 'bg-white/15 text-slate-400 hover:text-white hover:bg-white/30 border border-black/10 shadow-[inset_0_1.5px_3px_rgba(15,23,42,0.07),inset_0_-1px_0_rgba(255,255,255,0.65)]'
+                          }`}
+                        >
+                          ${preset >= 1000 ? `${preset / 1000}k` : preset}
+                        </button>
+                      ))}
+                    </div>
                   </div>
                 </div>
 
@@ -338,7 +519,7 @@ export default function HomePage({ navigate }) {
       {/* ========================================================================= */}
       {/* SECTION 6: FINAL CINEMATIC CTA SECTION */}
       {/* ========================================================================= */}
-      <section className="py-28 border-t border-white/[0.08] bg-gradient-to-b from-[#090b10] to-[#07090e] relative z-10 text-center" style={{ contain: 'layout style' }}>
+      <section className="py-16 sm:py-28 border-t border-white/[0.08] bg-gradient-to-b from-[#090b10] to-[#07090e] relative z-10 text-center cv-auto" style={{ contain: 'layout style' }}>
         <Reveal className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
           
           <div className="cyber-badge">
@@ -346,7 +527,7 @@ export default function HomePage({ navigate }) {
             <span>// INITIATE ARCHITECTURE HANDSHAKE</span>
           </div>
 
-          <h2 className="text-4xl sm:text-6xl font-black font-heading text-[#F5F5F0] tracking-tight leading-tight">
+          <h2 className="text-3xl sm:text-6xl font-black font-heading text-[#F5F5F0] tracking-tight leading-tight">
             Ready to Deploy <br />
             <span className="text-gradient-orange">Institutional-Grade Systems?</span>
           </h2>

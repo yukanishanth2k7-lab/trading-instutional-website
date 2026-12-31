@@ -8,6 +8,10 @@ dist/
 */dist/
 build/
 */build/
+.seo-test-dist/
+*/.seo-test-dist/
+.ssr-tmp/
+*/.ssr-tmp/
 
 # Logs
 logs/

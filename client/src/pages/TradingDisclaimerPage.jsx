@@ -11,7 +11,7 @@ export default function TradingDisclaimerPage({ navigate }) {
     >
       <LegalSection index="01" title="Technology & Software Purpose Only">
         <p>
-          Qypulse (a daughter company of Reverie Synaptic Pulse, &ldquo;[Insert Registered Legal Entity Name]&rdquo;) develops quantitative research tools, algorithmic execution software, and automated workflow systems. All content, charts, calculators, and technical descriptions on this website are provided strictly for informational and software demonstration purposes.
+          Qypulse, a daughter company of Reverie Synaptic Pulse, develops quantitative research tools, algorithmic execution software, and automated workflow systems. This website provides charts, calculators, and technical descriptions for informational and software demonstration purposes.
         </p>
       </LegalSection>
 

@@ -11,7 +11,7 @@ export default function TermsPage({ navigate }) {
     >
       <LegalSection index="01" title="Acceptance of Terms">
         <p>
-          By accessing or browsing this website operated by Qypulse (&ldquo;[Insert Registered Legal Entity Name]&rdquo;, a daughter company of Reverie Synaptic Pulse), you agree to comply with these Terms &amp; Conditions and all applicable laws. If you do not agree, please discontinue use of this website.
+          By accessing or browsing this website operated by Qypulse, a daughter company of Reverie Synaptic Pulse, you agree to comply with these Terms &amp; Conditions and all applicable laws. If you do not agree, please discontinue use of this website.
         </p>
       </LegalSection>
 
@@ -23,7 +23,7 @@ export default function TermsPage({ navigate }) {
 
       <LegalSection index="03" title="Intellectual Property">
         <p>
-          All website text, visual designs, interface layouts, logos, source code, and documentation displayed on this site remain the intellectual property of Qypulse / [Insert Registered Legal Entity Name] unless explicitly stated otherwise. Unauthorized reproduction, scraping, or redistribution is prohibited.
+          Website text, visual designs, interface layouts, logos, source code, and documentation may be protected by intellectual property rights. Unauthorized reproduction, scraping, or redistribution is prohibited.
         </p>
       </LegalSection>
 
@@ -35,7 +35,7 @@ export default function TermsPage({ navigate }) {
 
       <LegalSection index="05" title="Governing Law & Jurisdiction">
         <p>
-          These Terms &amp; Conditions are governed by the laws of [Insert Governing Jurisdiction / Country], with disputes subject to the courts of [Insert Competent Court Location], subject to final confirmation by legal counsel. For inquiries, write to{' '}
+          Governing law and jurisdiction are pending legal review. For inquiries, write to{' '}
           <a
             href="mailto:admin@reveriesynapticpulse.com"
             className="text-[#82313B] underline hover:text-[#93404A]"

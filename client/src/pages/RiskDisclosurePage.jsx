@@ -9,11 +9,11 @@ export default function RiskDisclosurePage({ navigate }) {
       eyebrow="Compliance // Market & Technology Risks"
       title="Risk Disclosure"
       noticeTitle="Substantial Risk of Loss"
-      noticeText="Trading Foreign Exchange (Forex), Commodities (including Gold / XAUUSD), Indices, and Derivatives carries a high level of risk and may not be suitable for all participants. You could sustain a loss of some or all of your capital."
+      noticeText="Trading foreign exchange, commodities, indices, and derivatives carries a high level of risk and may not be suitable for all participants. You could sustain a loss of some or all of your capital."
     >
       <LegalSection index="01" title="Software Capabilities vs. Financial Advice">
         <p>
-          Qypulse (a daughter company of Reverie Synaptic Pulse, &ldquo;[Insert Registered Legal Entity Name]&rdquo;) provides quantitative software engineering and technology concepts. Software capabilities—such as automated order-routing logic, risk parameters, or analytical indicators—are technical tools only and do not constitute personalized financial advice, portfolio management, or a recommendation to trade.
+          Qypulse, a daughter company of Reverie Synaptic Pulse, provides quantitative software engineering. Software capabilities such as automated order-routing logic, risk parameters, and analytical indicators are technical tools. They do not constitute personalized financial advice, portfolio management, or a recommendation to trade.
         </p>
       </LegalSection>
 
@@ -37,7 +37,7 @@ export default function RiskDisclosurePage({ navigate }) {
 
       <LegalSection index="05" title="Regulatory Status & Non-Custodial Model">
         <p>
-          Qypulse does not accept client funds, hold custody over user capital, or collect brokerage API credentials via this website. Qypulse makes no representation of regulatory registration, licensing, or approval ([Insert Applicable Regulatory Disclosures Following Legal Review]).
+          Qypulse does not accept client funds, hold custody over user capital, or collect brokerage API credentials via this website. Regulatory disclosures are pending legal review.
         </p>
       </LegalSection>
     </LegalLayout>
